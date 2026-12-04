@@ -16,7 +16,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Medal, MedalEdge } from '@/components/badges/Medal';
-import { Button } from '@/components/ui/Button';
+import { GlassButton } from '@/components/glass';
 import { computeAchievements } from '@/features/achievements/achievements';
 import {
   flipAngle,
@@ -146,7 +146,7 @@ export default function BadgeScreen() {
         icon="help-circle-outline"
         title="Badge introuvable"
         message=""
-        action={<Button label="Fermer" onPress={goBack} />}
+        action={<GlassButton variant="prominent" label="Fermer" onPress={goBack} />}
       />
     );
   }
@@ -225,7 +225,7 @@ export default function BadgeScreen() {
         </View>
       )}
 
-      <Button label="Fermer" variant="secondary" onPress={goBack} style={styles.close} />
+      <GlassButton label="Fermer" size="lg" onPress={goBack} style={styles.close} />
     </View>
   );
 }

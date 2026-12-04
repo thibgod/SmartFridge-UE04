@@ -1,5 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -10,13 +12,14 @@ import { GlassHeader, useGlassScroll } from '@/components/glass';
 import { ScreenHeader, SectionTitle } from '@/components/ui/Screen';
 import { RECIPES } from '@/data/recipes';
 import { usePlaceProducts } from '@/features/places/usePlaceProducts';
+import { upcomingMeals } from '@/features/recipes/mealPlan';
 import { recipeMatchesQuery } from '@/features/recipes/recipeIngredients';
 import { useRecipeLog } from '@/features/recipes/RecipeLogProvider';
 import { pickPriorityRecipes, rankRecipes, type RecipeMatch } from '@/features/recipes/recipeMatching';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { useLayout } from '@/hooks/useLayout';
 import { useToday } from '@/hooks/useToday';
-import { fontSize, makeStyles, radius, spacing } from '@/theme';
+import { CHROME_FONT_SCALE, fontSize, makeStyles, MIN_TOUCH, PRESSED, radius, spacing, useTheme } from '@/theme';
 import type { IconName } from '@/types/content';
 import { parseLocalDate } from '@/utils/date';
 import { pluralize } from '@/utils/text';
@@ -46,9 +49,10 @@ const matchCaption = (match: RecipeMatch): string | undefined => {
 
 export default function RecipesScreen() {
   const styles = useStyles();
+  const { colors } = useTheme();
   // Recettes choisies d’après le lieu affiché : on cuisine avec ce qu’on a sous la main.
   const activeProducts = usePlaceProducts();
-  const { favorites, history } = useRecipeLog();
+  const { favorites, history, mealPlan } = useRecipeLog();
   const threshold = useSettings().settings.urgentThresholdDays;
   const today = useToday();
   // Grille : colonne large, plus de recettes par ligne sur tablette.
@@ -70,6 +74,8 @@ export default function RecipesScreen() {
     const ids = [...new Set(history.map((entry) => entry.recipeId))].slice(0, 6);
     return ids.map((id) => ranked.find((match) => match.recipe.id === id)).filter((m): m is RecipeMatch => !!m);
   }, [history, ranked]);
+
+  const plannedCount = useMemo(() => upcomingMeals(mealPlan, today).length, [mealPlan, today]);
 
   const searching = query.trim() !== '';
   const visible = ranked.filter((match) => {
@@ -131,6 +137,29 @@ export default function RecipesScreen() {
 
         {!searching ? (
           <>
+            <Pressable
+              onPress={() => router.push('/meal-plan')}
+              accessibilityRole="button"
+              accessibilityLabel={`Ma semaine. ${plannedCount > 0 ? pluralize(plannedCount, 'repas prévu', 'repas prévus') : 'Aucun repas prévu'}`}
+              accessibilityHint="Ouvre le planning des repas des 7 prochains jours"
+              style={({ pressed }) => [styles.week, pressed && PRESSED]}
+            >
+              <View style={styles.weekIcon}>
+                <Ionicons name="calendar" size={22} color={colors.primary} />
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.weekTitle} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
+                  Ma semaine
+                </Text>
+                <Text style={styles.weekText}>
+                  {plannedCount > 0
+                    ? `${pluralize(plannedCount, 'repas prévu', 'repas prévus')} · courses en un geste`
+                    : 'Prévoyez vos repas, SmartFridge prépare les courses.'}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+            </Pressable>
+
             {suggestions.length > 0 ? (
               <>
                 <SectionTitle title="À cuisiner en priorité" caption="Ces recettes sauvent vos produits qui périment bientôt." />
@@ -211,6 +240,27 @@ export default function RecipesScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1 },
+  flex: { flex: 1 },
+  week: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    marginTop: spacing.md,
+    minHeight: MIN_TOUCH,
+  },
+  weekIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  weekTitle: { fontSize: fontSize.bodyLarge, fontWeight: '700', color: colors.text },
+  weekText: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 18 },
   carousel: { gap: spacing.md, paddingRight: spacing.lg, paddingVertical: spacing.xs },
   info: { backgroundColor: colors.primarySoft, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.lg },
   infoText: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },

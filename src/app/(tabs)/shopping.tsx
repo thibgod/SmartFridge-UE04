@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Share, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, Share, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from 'react-native-reanimated';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -17,14 +17,16 @@ import { householdEquivalents, householdLabel, shopIntervalDays, suggestRestock 
 import { formatShoppingList, groupShoppingItems, SHOPPING_NAME_MAX_LENGTH } from '@/features/shopping/shoppingLogic';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { useShopping } from '@/features/shopping/ShoppingProvider';
+import { sendToReminders, supportsReminders } from '@/services/reminders';
+import { useLargeText } from '@/hooks/useLargeText';
 import { useLayout } from '@/hooks/useLayout';
 import { useToday } from '@/hooks/useToday';
-import { MIN_TOUCH, PRESSED, fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
+import { CHROME_FONT_SCALE, MIN_TOUCH, PRESSED, fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
 import { glassRadius } from '@/theme/liquidGlass';
 import type { ShoppingItem } from '@/types/shopping';
 import { parseLocalDate } from '@/utils/date';
 import { haptics } from '@/utils/haptics';
-import { pluralize } from '@/utils/text';
+import { displayQuantity, pluralize } from '@/utils/text';
 
 // Un article coché, ajouté ou retiré glisse à sa place et s’efface en fondu, au lieu de sauter.
 const ROW_LAYOUT = LinearTransition.duration(240);
@@ -35,6 +37,8 @@ export default function ShoppingScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
   const { gutter } = useLayout();
+  // Très grand texte : l’icône de la carte « ticket » passe au-dessus du texte (sinon les mots se coupent).
+  const largeText = useLargeText();
   const { ref: scrollRef, scrollY, contentInsets, indicatorInsets } = useGlassScroll<Animated.ScrollView>(spacing.xxl * 2);
   const today = useToday();
   const { products } = useProducts();
@@ -100,6 +104,40 @@ export default function ShoppingScreen() {
     Share.share({ message: formatShoppingList(items) }).catch(() => undefined);
   };
 
+  // iPhone et iPad : la liste part dans l’app Rappels (liste « Courses »), sans doublon.
+  const [sending, setSending] = useState(false);
+  const toReminders = async () => {
+    setSending(true);
+    try {
+      const result = await sendToReminders(items);
+      if (result.status === 'denied') {
+        Alert.alert(
+          'Accès aux rappels refusé',
+          'Pour envoyer votre liste dans Rappels, autorisez SmartFridge dans Réglages, rubrique Rappels.',
+          [
+            { text: 'Plus tard', style: 'cancel' },
+            { text: 'Ouvrir les réglages', onPress: () => void Linking.openSettings() },
+          ],
+        );
+      } else if (result.status === 'sent') {
+        haptics.success();
+        const where = `la liste « ${result.listName} » de Rappels`;
+        showToast({
+          tone: 'success',
+          message:
+            result.added > 0
+              ? `${pluralize(result.added, 'article ajouté', 'articles ajoutés')} à ${where}.`
+              : `Tout est déjà dans ${where}.`,
+        });
+      }
+    } catch {
+      showToast({ tone: 'error', message: 'L’envoi vers Rappels a échoué. Réessayez.' });
+    } finally {
+      setSending(false);
+    }
+  };
+  const headerButtons = supportsReminders ? 2 : 1;
+
   const isEmpty = items.length === 0;
 
   return (
@@ -116,7 +154,7 @@ export default function ShoppingScreen() {
           <ScreenHeader
             title="Courses"
             subtitle={pendingCount > 0 ? `${pluralize(pendingCount, 'article')} à acheter` : 'Achetez juste ce qu’il faut.'}
-            right={pendingCount > 0 ? <GlassHeaderSpacer count={1} /> : null}
+            right={pendingCount > 0 ? <GlassHeaderSpacer count={headerButtons} /> : null}
           />
 
           {/* Champ en verre, comme les champs de recherche d’iOS 26 : c’est une commande, pas du contenu. */}
@@ -133,6 +171,7 @@ export default function ShoppingScreen() {
               maxLength={SHOPPING_NAME_MAX_LENGTH}
               autoCapitalize="sentences"
               style={styles.input}
+              maxFontSizeMultiplier={CHROME_FONT_SCALE}
               accessibilityLabel="Ajouter un article à la liste de courses"
             />
             {draft.trim() ? (
@@ -151,16 +190,16 @@ export default function ShoppingScreen() {
           <Pressable
             onPress={() => router.push('/receipt')}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.receipt, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.receipt, largeText && styles.receiptStacked, pressed && styles.pressed]}
           >
             <View style={styles.receiptIcon}>
               <Ionicons name="receipt-outline" size={20} color={colors.primary} />
             </View>
-            <View style={styles.flex}>
+            <View style={largeText ? undefined : styles.flex}>
               <Text style={styles.receiptTitle}>De retour des courses ?</Text>
               <Text style={styles.receiptText}>Photographiez le ticket pour tout ranger d’un coup.</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
+            {largeText ? null : <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />}
           </Pressable>
 
           {suggestions.length > 0 ? (
@@ -234,7 +273,23 @@ export default function ShoppingScreen() {
         title="Courses"
         scrollY={scrollY}
         threshold={24}
-        right={pendingCount > 0 ? <GlassButton icon="share-outline" iconOnly label="Partager la liste" onPress={share} /> : null}
+        right={
+          pendingCount > 0 ? (
+            <>
+              {supportsReminders ? (
+                <GlassButton
+                  icon="list-outline"
+                  iconOnly
+                  label="Envoyer vers Rappels"
+                  accessibilityHint="Ajoute les articles à acheter à la liste « Courses » de l’app Rappels"
+                  loading={sending}
+                  onPress={() => void toReminders()}
+                />
+              ) : null}
+              <GlassButton icon="share-outline" iconOnly label="Partager la liste" onPress={share} />
+            </>
+          ) : null
+        }
       />
     </View>
   );
@@ -276,7 +331,10 @@ function ItemRow({ item, first, onToggle, onRemove, onStore }: ItemRowProps) {
           </Text>
           {item.quantity || item.source !== 'manual' ? (
             <Text style={styles.meta} numberOfLines={1}>
-              {[item.quantity, item.source === 'recipe' ? 'pour une recette' : item.source === 'restock' ? 'à racheter' : '']
+              {[
+                displayQuantity(item.quantity),
+                item.source === 'recipe' ? 'pour une recette' : item.source === 'restock' ? 'à racheter' : '',
+              ]
                 .filter(Boolean)
                 .join(' · ')}
             </Text>
@@ -327,6 +385,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.primary,
   },
   addButtonText: { color: colors.onPrimary, fontWeight: '700', fontSize: fontSize.caption },
+  receiptStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   receipt: {
     flexDirection: 'row',
     alignItems: 'center',

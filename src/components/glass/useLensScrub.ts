@@ -3,7 +3,7 @@ import { Gesture } from 'react-native-gesture-handler';
 import { useReducedMotion, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { glassSpring, lensIndexAt } from '@/theme/liquidGlass';
+import { glassSpring, lensIndexAt, lensMagnet } from '@/theme/liquidGlass';
 import { haptics } from '@/utils/haptics';
 
 interface LensScrubOptions {
@@ -22,7 +22,8 @@ interface LensScrubOptions {
 
 /**
  * Geste des barres Liquid Glass d’iOS 26 (Apple Music, Photos…) : on pose le doigt sur la barre et on
- * glisse ; la pastille de verre suit le doigt en se soulevant, un déclic marque chaque choix survolé,
+ * glisse ; la pastille de verre suit le doigt en se soulevant (aimantée par chaque choix, plus petite
+ * entre deux), un déclic marque chaque choix survolé,
  * et le relâchement choisit l’élément sous le doigt. Un simple toucher reste géré par les boutons
  * (le geste ne démarre qu’après un vrai glissement horizontal).
  */
@@ -41,7 +42,7 @@ export function useLensScrub({ count, itemWidth, inset = 0, position, lift, onSe
         })
         .onUpdate((event) => {
           const { continuous, index } = lensIndexAt(event.x, itemWidth, inset, count);
-          position.set(continuous);
+          position.set(lensMagnet(continuous));
           if (index !== hovered.get()) {
             hovered.set(index);
             scheduleOnRN(haptics.select);

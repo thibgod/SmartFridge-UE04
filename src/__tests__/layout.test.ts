@@ -1,5 +1,5 @@
 import { CONTENT_MAX_WIDTH, TABLET_CONTENT_MAX_WIDTH, spacing } from '@/theme/tokens';
-import { computeLayout, isTabletDevice } from '@/utils/layout';
+import { computeLayout, isLargeText, isTabletDevice, LARGE_TEXT_SCALE } from '@/utils/layout';
 
 describe('isTabletDevice', () => {
   it('suit Platform.isPad sur iOS', () => {
@@ -63,5 +63,14 @@ describe('computeLayout', () => {
     expect(split.twoPane).toBe(false);
     expect(split.gridColumns).toBe(2);
     expect(split.gutter).toBe(spacing.lg);
+  });
+});
+
+describe('très grand texte', () => {
+  it('empile les lignes à partir des tailles d’accessibilité, pas avant', () => {
+    expect(isLargeText(1)).toBe(false);
+    expect(isLargeText(1.35)).toBe(false); // « Très grand », dernière taille standard
+    expect(isLargeText(LARGE_TEXT_SCALE)).toBe(true);
+    expect(isLargeText(3.1)).toBe(true); // plus grande taille d’accessibilité d’iOS
   });
 });

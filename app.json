@@ -75,7 +75,9 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "com.google.android.c2dm.permission.RECEIVE",
-        "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
+        "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
       ],
       "versionCode": 1
     },
@@ -119,6 +121,15 @@
       ],
       "expo-font",
       "expo-sharing",
+      [
+        "expo-calendar",
+        {
+          "remindersPermission": "SmartFridge ajoute votre liste de courses à l’app Rappels, dans une liste « Courses ». Il ne lit que cette liste, pour éviter les doublons.",
+          "calendarPermission": false,
+          "writeOnlyAccess": true,
+          "writeOnlyCalendarPermission": false
+        }
+      ],
       [
         "expo-splash-screen",
         {

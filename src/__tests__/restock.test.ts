@@ -10,6 +10,7 @@ import { buildBackup, parseBackup } from '@/services/backup/format';
 import type { Product } from '@/types/product';
 import { DEFAULT_SETTINGS } from '@/types/settings';
 import type { ShoppingItem } from '@/types/shopping';
+import { displayQuantity } from '@/utils/text';
 
 const NOW = new Date(2026, 9, 15, 10);
 let nextId = 0;
@@ -72,7 +73,7 @@ describe('quantités à racheter', () => {
     expect(pick(suggestRestock(history, [], { now: NOW }), 'Yaourts nature')).toEqual({
       name: 'Yaourts nature',
       category: 'produits_laitiers',
-      quantity: '4 x 125 g',
+      quantity: '4 × 125 g',
       packs: 1,
       reason: 'Environ 1 par semaine · plus en stock',
       consumedCount: 4,
@@ -181,5 +182,19 @@ describe('foyer', () => {
     const settings = { ...DEFAULT_SETTINGS, household: { adults: 3, children: 2 } };
     const parsed = parseBackup(JSON.stringify(buildBackup([], settings, NOW)));
     expect(parsed.settings?.household).toEqual({ adults: 3, children: 2 });
+  });
+});
+
+describe('affichage des quantités', () => {
+  it('utilise le vrai signe de multiplication, sans toucher au reste du texte', () => {
+    expect(displayQuantity('4 x 100 g')).toBe('4 × 100 g');
+    expect(displayQuantity('2X75g')).toBe('2 × 75g');
+    expect(displayQuantity('2*1 l')).toBe('2 × 1 l');
+    expect(displayQuantity('Pack de 6')).toBe('Pack de 6');
+    expect(displayQuantity('extra fin')).toBe('extra fin');
+  });
+
+  it('s’applique aux quantités proposées à racheter', () => {
+    expect(formatPacks(1, '4 x 100 g')).toBe('4 × 100 g');
   });
 });

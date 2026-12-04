@@ -195,7 +195,7 @@ l’entourent : par exemple `PlacesProvider` peut lire les produits, pas l’inv
 
 ### Base de données
 
-- Schéma dans `src/storage/database.ts`, tableau `MIGRATIONS` (version actuelle : **v8**).
+- Schéma dans `src/storage/database.ts`, tableau `MIGRATIONS` (version actuelle : **v9**).
 - **Ne modifie jamais une migration existante.** Pour changer le schéma, **ajoute** une entrée à la fin
   (v9…). Toute la base des utilisateurs en dépend.
 - Lecture / écriture uniquement via `src/repositories/`.

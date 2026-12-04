@@ -4,7 +4,7 @@
  * Après modification : UPDATE_PRIVACY=1 npx jest legal (le test vérifie que les deux concordent).
  */
 
-export const PRIVACY_UPDATED_AT = '5 novembre 2026';
+export const PRIVACY_UPDATED_AT = '30 novembre 2026';
 
 export interface PrivacySection {
   title: string;
@@ -57,6 +57,10 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       },
       { label: 'Photos', text: 'uniquement l’image que vous choisissez vous-même (ticket ou photo de produit).' },
       { label: 'Notifications', text: 'rappels programmés sur votre téléphone avant la date de péremption de vos produits.' },
+      {
+        label: 'Rappels (iPhone et iPad)',
+        text: 'seulement si vous touchez « Envoyer vers Rappels » dans Courses : les articles à acheter sont ajoutés à une liste « Courses » de l’app Rappels, et SmartFridge lit uniquement cette liste pour éviter les doublons. Rappels les synchronise ensuite selon vos propres réglages iCloud.',
+      },
     ],
   },
   {

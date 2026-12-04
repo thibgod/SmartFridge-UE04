@@ -31,7 +31,7 @@ import { useProductActions } from '@/features/products/useProductActions';
 import { productRelevance } from '@/features/recipes/recipeMatching';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { useShopping } from '@/features/shopping/ShoppingProvider';
-import { normalizeText } from '@/utils/text';
+import { displayQuantity, normalizeText } from '@/utils/text';
 import { formatRemaining, REMAINING_OPTIONS } from '@/utils/remaining';
 import { useModalTopInset } from '@/hooks/useModalTopInset';
 import { useToday } from '@/hooks/useToday';
@@ -191,7 +191,7 @@ function ProductDetail({ product }: { product: Product }) {
             {place ? <Tag icon={place.icon} label={place.name} /> : null}
             <Tag icon={location.icon} label={location.label} />
             <Tag icon={category.icon} label={category.label} />
-            {product.quantity ? <Tag icon="cube-outline" label={product.quantity} /> : null}
+            {product.quantity ? <Tag icon="cube-outline" label={displayQuantity(product.quantity)} /> : null}
             {product.openedAt ? <Tag icon="lock-open-outline" label={`Entamé le ${formatShortDate(product.openedAt)}`} /> : null}
             {product.remaining ? (
               <Tag icon="pie-chart-outline" label={`Il en reste ${formatRemaining(product.remaining)}`} />

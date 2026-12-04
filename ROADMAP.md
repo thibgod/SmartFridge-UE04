@@ -42,6 +42,8 @@ sauvegarde / restauration, mode sombre, Android vérifié sur émulateur.
 - ✅ Animations : le bouton « Ajouter » se replie au défilement et s’efface en fondu pendant un balayage ; les produits consommés, jetés ou filtrés et les articles de courses retirés s’effacent en fondu, les suivants remontent en douceur ; la croix de la recherche apparaît en fondu
 - ✅ Onglet « Mon frigo » : icône de frigo
 - ✅ Accueil : les lots du même produit au même endroit sont réunis sur une ligne (« Beurre doux ×4 · jusqu’au 6 janv. ») ; toucher la ligne affiche les lots (lots identiques réunis : « 2 × 250 g · ajoutés le 21 nov. »), « Consommé » / « Jeté » s’appliquent au plus pressé
+- ✅ Formulaires d’ajout et de modification : bouton ✕ « Annuler » toujours visible (la feuille ouverte par un lien direct ou après un redémarrage ne pouvait pas être fermée)
+- ✅ Page Premium refaite : formules et prix visibles sans défiler, avantages en grille de deux colonnes, ✕ posé sur l’en-tête, message clair quand l’achat est indisponible, mentions légales raccourcies ; écran « 30 produits suivis » centré
 - ✅ Ajout : champ « Nombre de lots » (4 beurres d’un coup, chacun consommable à part, dans la limite des places libres de la version gratuite) ; quantité comprise aussi en toutes lettres (« 250 grammes », « 1 litre », « 2 kilos », « 50 centilitres »)
 - ✅ Mascotte : un petit frigo tourné vers la droite qui attend derrière la barre du bas et en sort pour parler dans une bulle de BD (contour encré, ombre décalée, pointe vers sa tête) ; bonjour une fois par jour avec le produit le plus pressé, réaction nommée quand un produit est consommé ou jeté avec « Annuler » dans la bulle (remplace le message du bas), répliques au toucher, 8 expressions (contente, amoureuse, clin d’œil, surprise, inquiète, endormie la nuit, fâchée si on la tapote trop vite) ; se cache quand la liste défile ou qu’une ligne est ouverte, ne s’anime que sur l’écran affiché
 
@@ -59,7 +61,8 @@ sauvegarde / restauration, mode sombre, Android vérifié sur émulateur.
 - ✅ Captures d’écran des stores (App Store 6,9 pouces, iPhone Duo, Google Play) et bannière Google Play, dans `store/`
 - ✅ iPhone Duo : compilation avec le SDK iOS 27.1 (l’app remplit l’écran déplié), marges latérales respectées (colonne de l’appareil photo), bouton « Ajouter » aligné sur la colonne de contenu, libellés d’onglets courts si la place manque
 - ✅ Tablettes : iPad pris en charge (`supportsTablet`, toutes les orientations sur iPad, téléphones toujours en portrait) ; modèle d’appareil détecté (`utils/layout.ts` : iPad, ou plus petit côté ≥ 600 points sur Android) ; sur tablette, grilles Recettes et Conseils plus larges (3 à 4 colonnes) et accueil en deux colonnes à l’horizontale (résumé et filtres à gauche, produits à droite)
-- ⬜ Captures App Store iPad 13 pouces (obligatoires maintenant que l’app est proposée sur iPad) et vérification sur simulateur iPad et tablette Android
+- ✅ Captures App Store iPad 13 pouces (`store/app-store-ipad-13/`, 6 images en portrait) et vérification sur simulateur iPad Pro 13 pouces
+- ⬜ Vérification sur tablette Android
 - ⬜ Tablettes Android : l’app reste en portrait sous Android 15 et avant (`orientation` d’`app.json`) ; Android 16 l’ignore sur grand écran
 
 ## Phase 6 — SmartFridge Premium (voir PREMIUM.md)
@@ -96,7 +99,12 @@ sauvegarde / restauration, mode sombre, Android vérifié sur émulateur.
 - ✅ Ajout / modification de produit : fond d’ambiance, emplacement en verre (glissement compris), bouton d’enregistrement en verre teinté sans bandeau, barre de titre transparente posée sur le fond
 - ✅ Réglages, Premium, Mes lieux, Ticket de caisse, Modifier l’article, Confidentialité, Crédits : fond d’ambiance par défaut de toutes les feuilles, barre de titre transparente, contrôles et boutons d’action en verre (plus de bandeaux opaques en bas)
 - ✅ Fiche conseil et mode cuisine : boutons en verre, minuteur sur plaque de verre, rail des étapes lisible sur le fond
-- ⬜ Écrans restants : scanner, onboarding, fiche badge (déjà très travaillée)
+- ✅ Très grand texte (tailles d’accessibilité) : sous-titre des écrans en pleine largeur sous les boutons, carte « Idée pour ce soir », lignes de produits et carte « ticket de caisse » empilées (photo au-dessus) au lieu de couper les mots ; étiquettes, recherche et champs plafonnés (`useLargeText`, `isLargeText`)
+- ⬜ Très grand texte : passer en revue Recettes, Bilan, Réglages et les fiches
+- ✅ Barre d’onglets plus fluide : réduction au défilement sans rebond (courbe au lieu d’un ressort), dépliée seulement après une vraie remontée (plus de clignotement au rebond en bas de liste) ; au glissé du doigt, la capsule grossit sur un onglet, se resserre entre deux et colle à chaque onglet (Apple Music) ; en-tête en verre plus haut (60 pt) pour que les boutons ronds n’en débordent plus
+- ✅ Scanner : boutons Fermer / Lampe ronds en verre (lampe teintée quand elle est allumée), consigne sur capsule de verre, « Saisir le code à la main » en verre ; écran d’autorisation sur le fond d’ambiance
+- ✅ Présentation (onboarding) : fond d’ambiance, carte des points en verre, « Continuer » / « Activer les rappels » en verre teinté, « Passer » en capsule de verre
+- ✅ Fiche badge : bouton « Fermer » en verre (la médaille et sa gravure ne changent pas)
 - ⬜ Essai sur iPhone (iOS 26 et iOS 18) et sur Android (12+ et plus ancien)
 
 ## Phase 10 — Bilan juste et courses intelligentes
@@ -127,7 +135,7 @@ achetés au moins deux fois et absents du frigo, sans quantité ni rythme.
 - ✅ Nombre de personnes dans le foyer : réglage « Votre foyer » (adultes, enfants de moins de 12 ans comptés
   0,7 adulte d’après les apports de référence EFSA 2013), inclus dans les sauvegardes ; rappel discret sous « À
   racheter ? » tant qu’il n’est pas indiqué
-- ⬜ Demander la taille du foyer pendant la présentation (onboarding)
+- ✅ Demander la taille du foyer pendant la présentation (onboarding) : étape « Combien êtes-vous à la maison ? », enregistrée seulement si la personne continue (« Passer » ne l’enregistre pas)
 - ✅ Rythme de consommation appris : pour chaque produit, durée réelle entre achat et consommation
   (`addedAt` → `closedAt`) et quantité consommée par semaine ; proposer de racheter quand le stock prévu s’épuise
   avant la prochaine course, pas seulement quand il est à zéro
@@ -138,8 +146,12 @@ achetés au moins deux fois et absents du frigo, sans quantité ni rythme.
   sera mangé avant la date habituelle du produit
 - ✅ Intervalle entre deux courses appris (écart médian entre les jours d’achat, 7 jours par défaut) ; calcul dans
   `src/features/shopping/restockPlan.ts`, références INCA 3 (ANSES 2017) par catégorie
-- ⬜ Planning des repas (optionnel) : choisir des recettes pour la semaine, ajuster les portions au nombre de
-  personnes et ajouter à la liste les ingrédients manquants (s’appuie sur `missingIngredients`)
+- ✅ Planning des repas « Ma semaine » (onglet Recettes) : jusqu’à 3 repas par jour sur les 7 prochains jours, ajoutés
+  depuis un jour (recettes classées comme l’onglet, produits pressés d’abord) ou depuis une fiche recette (« Prévoir
+  dans ma semaine ») ; portions proposées selon le foyer et réglables ; « Courses de la semaine » réunit les
+  ingrédients manquants de tous les repas (quantités additionnées, sans ce qui est au frigo ou déjà sur la liste) ;
+  table `meal_plan` (migration v9), sauvegardes v5, repas passés depuis plus d’une semaine effacés au lancement ;
+  recettes Premium verrouillées comme ailleurs. Logique dans `src/features/recipes/mealPlan.ts`
 - ✅ Fonctions pures testées dans `src/features/shopping/`, sans aucun appel réseau (règle « 100 % local »)
 
 Sources : [ADEME, réduire le gaspillage alimentaire](https://agirpourlatransition.ademe.fr/particuliers/reduire-dechets/eviter-gaspillage/reduire-gaspillage-alimentaire),
@@ -156,5 +168,6 @@ Sources : [ADEME, réduire le gaspillage alimentaire](https://agirpourlatransiti
 - ✅ Android : changement d’icône et rapport PDF vérifiés sur émulateur ; les liens `smartfridge://` restent actifs quelle que soit l’icône choisie (`plugins/withAliasDeepLinks.js`)
 - 🔄 Partage du frigo dans le foyer (« Famille ») : cœur de synchronisation prêt et testé, sans réseau ni écran ; le reste demande une décision d’équipe (serveur et comptes : sort du « 100 % local »). Voir [FAMILLE.md](FAMILLE.md)
 - ✅ Liste de courses : partage en texte par la feuille de partage du téléphone (déjà en place)
-- ⬜ Création directe des articles dans Rappels / Google Keep
+- ✅ Envoi de la liste de courses vers l’app Rappels (iPhone et iPad) : bouton dans l’en-tête de Courses, liste « Courses » créée au besoin, sans doublon si on renvoie la liste (`expo-calendar`, accès aux rappels seulement, aucune autorisation calendrier ; permissions calendrier retirées sur Android)
+- ⬜ Google Keep : pas d’API publique pour créer des notes ; la liste reste partageable en texte (Keep accepte le partage)
 - ⬜ Tester scan, ticket et date sur un vrai téléphone Android (ML Kit)

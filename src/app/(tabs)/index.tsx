@@ -9,6 +9,7 @@ import {
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  useWindowDimensions,
 } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
@@ -172,7 +173,9 @@ export default function FridgeScreen() {
       return (
         <View style={styles.sectionHeader} accessibilityRole="header">
           <View style={[styles.sectionDot, { backgroundColor: tone.fg }]} />
-          <Text style={styles.sectionTitle}>{SECTION_TITLES[item.level]}</Text>
+          <Text style={styles.sectionTitle} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
+            {SECTION_TITLES[item.level]}
+          </Text>
           <View style={[styles.sectionCount, { backgroundColor: tone.bg }]}>
             <Text style={[styles.sectionCountText, { color: tone.fg }]} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
               {item.count}
@@ -218,6 +221,9 @@ export default function FridgeScreen() {
   const showPriority = inventory.priority.length > 0 && !inventory.isFiltered;
   const showSearch = inventory.totalCount >= SEARCH_MIN_PRODUCTS || inventory.query !== '';
 
+  // La taille du texte peut changer app ouverte (Centre de contrôle) : la liste est alors recréée pour que
+  // les hauteurs soient remesurées (sinon un grand vide sous le titre, des pastilles coupées).
+  const { fontScale } = useWindowDimensions();
   const header = (
     <View>
       <ScreenHeader
@@ -326,6 +332,7 @@ export default function FridgeScreen() {
 
   const list = (
     <Animated.FlatList
+      key={`list-${fontScale}`}
       ref={scrollRef}
       data={rows}
       keyExtractor={(item) => item.key}

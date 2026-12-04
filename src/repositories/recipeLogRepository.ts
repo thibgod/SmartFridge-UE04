@@ -1,8 +1,26 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { CookedEntry } from '@/types/recipeLog';
+import type { CookedEntry, MealPlanEntry } from '@/types/recipeLog';
 import { createId } from '@/utils/id';
 import { inTransaction } from '@/storage/transaction';
+
+interface MealRow {
+  id: string;
+  recipe_id: string;
+  day: string;
+  servings: number;
+  added_at: string;
+}
+
+const toMeal = (row: MealRow): MealPlanEntry => ({
+  id: row.id,
+  recipeId: row.recipe_id,
+  day: row.day as MealPlanEntry['day'],
+  servings: row.servings,
+  addedAt: row.added_at,
+});
+
+const INSERT_MEAL = 'INSERT OR IGNORE INTO meal_plan (id, recipe_id, day, servings, added_at) VALUES (?, ?, ?, ?, ?)';
 
 interface HistoryRow {
   id: string;
@@ -52,11 +70,40 @@ export function createRecipeLogRepository(db: SQLiteDatabase) {
       await db.runAsync('DELETE FROM recipe_history WHERE id = ?', id);
     },
 
-    async restore(favorites: readonly string[], history: readonly CookedEntry[], mode: 'replace' | 'merge'): Promise<void> {
+    async getMealPlan(): Promise<MealPlanEntry[]> {
+      const rows = await db.getAllAsync<MealRow>('SELECT * FROM meal_plan ORDER BY day, added_at');
+      return rows.map(toMeal);
+    },
+
+    async planMeal(recipeId: string, day: MealPlanEntry['day'], servings: number): Promise<MealPlanEntry> {
+      const entry: MealPlanEntry = { id: createId(), recipeId, day, servings, addedAt: new Date().toISOString() };
+      await db.runAsync(INSERT_MEAL, entry.id, entry.recipeId, entry.day, entry.servings, entry.addedAt);
+      return entry;
+    },
+
+    async updateMealServings(id: string, servings: number): Promise<void> {
+      await db.runAsync('UPDATE meal_plan SET servings = ? WHERE id = ?', servings, id);
+    },
+
+    async removeMeals(ids: readonly string[]): Promise<void> {
+      if (ids.length === 0) return;
+      await db.runAsync(`DELETE FROM meal_plan WHERE id IN (${ids.map(() => '?').join(', ')})`, ...ids);
+    },
+
+    async restore(
+      favorites: readonly string[],
+      history: readonly CookedEntry[],
+      mode: 'replace' | 'merge',
+      mealPlan: readonly MealPlanEntry[] = [],
+    ): Promise<void> {
       await inTransaction(db, async (txn) => {
         if (mode === 'replace') {
           await txn.runAsync('DELETE FROM recipe_favorites');
           await txn.runAsync('DELETE FROM recipe_history');
+          await txn.runAsync('DELETE FROM meal_plan');
+        }
+        for (const meal of mealPlan) {
+          await txn.runAsync(INSERT_MEAL, meal.id, meal.recipeId, meal.day, meal.servings, meal.addedAt);
         }
         const now = new Date().toISOString();
         for (const recipeId of favorites) {
@@ -77,6 +124,7 @@ export function createRecipeLogRepository(db: SQLiteDatabase) {
     async clearAll(): Promise<void> {
       await db.runAsync('DELETE FROM recipe_favorites');
       await db.runAsync('DELETE FROM recipe_history');
+      await db.runAsync('DELETE FROM meal_plan');
     },
   };
 }

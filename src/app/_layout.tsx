@@ -7,7 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppErrorScreen } from '@/components/AppErrorScreen';
-import { useBackdropStyle } from '@/components/glass';
+import { GlassButton, useBackdropStyle } from '@/components/glass';
 import { AutoBackupRunner } from '@/features/backup/AutoBackupRunner';
 import { ToastProvider } from '@/features/feedback/ToastProvider';
 import { ImagesProvider } from '@/features/images/ImagesProvider';
@@ -22,6 +22,7 @@ import { initNotifications } from '@/services/notifications';
 import { DATABASE_NAME, migrateDatabase } from '@/storage/database';
 import { AppThemeProvider, useTheme } from '@/theme';
 import { resolveAccent } from '@/theme/accents';
+import { goBack } from '@/utils/navigation';
 
 /** Un plantage d’écran (ou de la base au démarrage) affiche un écran de secours, jamais une page blanche. */
 export const ErrorBoundary = AppErrorScreen;
@@ -101,6 +102,12 @@ function RootStack() {
     headerTransparent: true,
     headerStyle: { backgroundColor: 'transparent' },
   };
+  // Formulaires : toujours un moyen visible de renoncer, même quand la feuille ne peut pas être
+  // glissée vers le bas (ouverte par un lien direct ou au redémarrage, elle s’affiche en plein écran).
+  const formHeader = {
+    ...glassHeader,
+    headerLeft: () => <GlassButton label="Annuler" icon="close" iconOnly size="sm" onPress={goBack} />,
+  };
 
   return (
     <>
@@ -116,12 +123,9 @@ function RootStack() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="product/new" options={{ title: 'Ajouter un produit', presentation: 'modal', ...glassHeader }} />
+        <Stack.Screen name="product/new" options={{ title: 'Ajouter un produit', presentation: 'modal', ...formHeader }} />
         <Stack.Screen name="product/[id]/index" options={{ headerShown: false, presentation: 'modal' }} />
-        <Stack.Screen
-          name="product/[id]/edit"
-          options={{ title: 'Modifier le produit', presentation: 'modal', ...glassHeader }}
-        />
+        <Stack.Screen name="product/[id]/edit" options={{ title: 'Modifier le produit', presentation: 'modal', ...formHeader }} />
         <Stack.Screen name="recipe/[id]/index" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen
           name="recipe/[id]/cook"
@@ -148,6 +152,8 @@ function RootStack() {
         <Stack.Screen name="receipt" options={{ title: 'Ticket de caisse', presentation: 'modal', ...glassHeader }} />
         <Stack.Screen name="settings" options={{ title: 'Réglages', presentation: 'modal', ...glassHeader }} />
         <Stack.Screen name="places" options={{ title: 'Mes lieux', presentation: 'modal', ...glassHeader }} />
+        <Stack.Screen name="meal-plan/index" options={{ title: 'Ma semaine', presentation: 'modal', ...formHeader }} />
+        <Stack.Screen name="meal-plan/add" options={{ title: 'Ajouter un repas', presentation: 'modal', ...formHeader }} />
         <Stack.Screen name="premium" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="privacy" options={{ title: 'Confidentialité', ...glassHeader }} />
         <Stack.Screen name="credits" options={{ title: 'Crédits et licences', ...glassHeader }} />

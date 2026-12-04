@@ -16,7 +16,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CHROME_FONT_SCALE, makeStyles, spacing, useTheme } from '@/theme';
-import { concentricRadius, glassRadius, glassSpring, TAB_BAR, tabBarBottomGap } from '@/theme/liquidGlass';
+import { concentricRadius, glassRadius, glassSpring, lensBetween, TAB_BAR, tabBarBottomGap } from '@/theme/liquidGlass';
 import { haptics } from '@/utils/haptics';
 
 import { GlassSurface } from './GlassSurface';
@@ -79,7 +79,7 @@ export function GlassTabBar({ state, descriptors, navigation, insets }: GlassTab
   }, [state.index, reducedMotion, position, stretch]);
 
   const barStyle = useAnimatedStyle(() => ({
-    height: interpolate(collapse.get(), [0, 1], [TAB_BAR.height, TAB_BAR.compactHeight]),
+    height: interpolate(collapse.get(), [0, 1], [TAB_BAR.height, TAB_BAR.compactHeight], Extrapolation.CLAMP),
     // Le doigt tient la barre : elle se dilate légèrement, comme sur iOS 26.
     transform: [{ scale: 1 + 0.03 * lift.get() }],
   }));
@@ -98,15 +98,20 @@ export function GlassTabBar({ state, descriptors, navigation, insets }: GlassTab
   );
   const scrub = useLensScrub({ count, itemWidth, position, lift, onSelect: selectTab });
 
-  const lensStyle = useAnimatedStyle(() => ({
-    width: Math.max(0, itemWidth - LENS_INSET_X * 2),
-    transform: [
-      { translateX: position.get() * itemWidth + LENS_INSET_X },
-      // Tenue sous le doigt, la bulle grossit et déborde de la barre, comme une loupe de verre.
-      { scaleX: stretch.get() * (1 + 0.3 * lift.get()) },
-      { scaleY: 1 + 0.28 * lift.get() },
-    ],
-  }));
+  const lensStyle = useAnimatedStyle(() => {
+    // Tenue sous le doigt, la bulle grossit et déborde de la barre, comme une loupe de verre ; entre
+    // deux onglets elle se resserre, puis regrossit en arrivant sur le suivant (Apple Music).
+    const between = lensBetween(position.get()) * lift.get();
+    const grow = lift.get() * (1 - between);
+    return {
+      width: Math.max(0, itemWidth - LENS_INSET_X * 2),
+      transform: [
+        { translateX: position.get() * itemWidth + LENS_INSET_X },
+        { scaleX: stretch.get() * (1 + 0.3 * grow) * (1 - 0.18 * between) },
+        { scaleY: (1 + 0.28 * grow) * (1 - 0.1 * between) },
+      ],
+    };
+  });
 
   return (
     <View pointerEvents="box-none" style={[styles.container, { paddingBottom: tabBarBottomGap(insets.bottom) }]}>
@@ -202,7 +207,7 @@ function TabItem({ focused, label, color, badge, accessibilityLabel, icon, colla
   // Barre réduite : le libellé s’efface et libère sa hauteur, l’icône se recentre.
   const labelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(collapse.get(), [0, 0.6], [1, 0], Extrapolation.CLAMP),
-    height: interpolate(collapse.get(), [0, 1], [LABEL_HEIGHT, 0]),
+    height: interpolate(collapse.get(), [0, 1], [LABEL_HEIGHT, 0], Extrapolation.CLAMP),
   }));
 
   return (

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassButton, GlassSurface } from '@/components/glass';
@@ -34,7 +34,7 @@ const REASON_TEXT: Record<PremiumReason, string> = {
   settings: 'Tout SmartFridge, sans limite.',
 };
 
-const STORE_NAME = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
+const STORE_NAME = Platform.OS === 'ios' ? 'App\u00a0Store' : 'Google\u00a0Play';
 const TERMS_URL =
   Platform.OS === 'ios'
     ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
@@ -113,34 +113,34 @@ export default function PremiumScreen() {
     ? `Essai gratuit de ${TRIAL_DAYS} jours, puis ${offer?.price ?? plan.fallbackPrice} ${plan.period}.`
     : `${offer?.price ?? plan.fallbackPrice} ${plan.period}.`;
 
+  // Pourquoi le bouton est grisé : jamais un bouton inactif sans explication.
+  const unavailableNote = isPremium
+    ? null
+    : status === 'loading'
+      ? `Connexion à l’${STORE_NAME}…`
+      : !canBuy
+        ? `Achat indisponible pour le moment : l’${STORE_NAME} ne propose pas encore cette formule sur cet appareil.`
+        : null;
+
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: topInset + spacing.md, paddingBottom: spacing.xl }]}>
-        <GlassButton icon="close" iconOnly label="Fermer" onPress={goBack} style={styles.close} />
+      {/* Fermer : toujours visible, posé au-dessus du contenu (il ne prend pas de place). */}
+      <GlassButton icon="close" iconOnly label="Fermer" onPress={goBack} style={[styles.close, { top: topInset + spacing.sm }]} />
 
-        {/* Pastille en verre teinté, comme une icône d’app posée sur le fond. */}
-        <GlassSurface prominent material="regular" radius={glassRadius.card} elevation="high" style={styles.badge}>
-          <Ionicons name="sparkles" size={34} color={colors.onPrimary} />
-        </GlassSurface>
-        <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={HEADING_FONT_SCALE}>
-          SmartFridge Premium
-        </Text>
-        <Text style={styles.reason}>{isPremium ? 'Merci de soutenir SmartFridge !' : REASON_TEXT[reason]}</Text>
-
-        <GlassSurface material="regular" radius={glassRadius.card} style={styles.benefits}>
-          {BENEFITS.map((benefit) => (
-            <View key={benefit.title} style={styles.benefit}>
-              <View style={styles.benefitIcon}>
-                <Ionicons name={benefit.icon} size={20} color={colors.primary} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.benefitTitle}>{benefit.title}</Text>
-                <Text style={styles.benefitDetail}>{benefit.detail}</Text>
-              </View>
-              <Ionicons name="checkmark-circle" size={20} color={colors.success} />
-            </View>
-          ))}
-        </GlassSurface>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: topInset + spacing.lg, paddingBottom: spacing.xl }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* En-tête compact : le prix doit être visible sans faire défiler. */}
+        <View style={styles.hero}>
+          <GlassSurface prominent material="regular" radius={glassRadius.control} elevation="high" style={styles.badge}>
+            <Ionicons name="sparkles" size={26} color={colors.onPrimary} />
+          </GlassSurface>
+          <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={HEADING_FONT_SCALE}>
+            SmartFridge Premium
+          </Text>
+          <Text style={styles.reason}>{isPremium ? 'Merci de soutenir SmartFridge !' : REASON_TEXT[reason]}</Text>
+        </View>
 
         {isPremium ? (
           <View style={styles.active}>
@@ -181,7 +181,9 @@ export default function PremiumScreen() {
                         <Text style={styles.planTitle}>{definition.title}</Text>
                         {o.id === 'yearly' ? (
                           <View style={styles.bestValue}>
-                            <Text style={styles.bestValueText}>Le plus avantageux</Text>
+                            <Text style={styles.bestValueText} maxFontSizeMultiplier={HEADING_FONT_SCALE}>
+                              Le plus avantageux
+                            </Text>
                           </View>
                         ) : null}
                       </View>
@@ -200,14 +202,31 @@ export default function PremiumScreen() {
           </View>
         )}
 
+        <Text style={styles.sectionTitle} accessibilityRole="header">
+          Tout est inclus
+        </Text>
+        {/* Deux colonnes : les dix avantages se lisent d’un coup d’œil, sans longue liste. */}
+        <View style={styles.grid}>
+          {BENEFITS.map((benefit) => (
+            <GlassSurface key={benefit.title} material="regular" radius={glassRadius.control} style={styles.tile}>
+              <View style={styles.tileHead}>
+                <View style={styles.benefitIcon}>
+                  <Ionicons name={benefit.icon} size={16} color={colors.primary} />
+                </View>
+                <Text style={styles.benefitTitle} numberOfLines={2}>
+                  {benefit.title}
+                </Text>
+              </View>
+              <Text style={styles.benefitDetail} numberOfLines={3}>
+                {benefit.detail}
+              </Text>
+            </GlassSurface>
+          ))}
+        </View>
+
         {message ? (
           <Text style={styles.message} accessibilityLiveRegion="polite">
             {message}
-          </Text>
-        ) : null}
-        {!isPremium && status === 'unavailable' ? (
-          <Text style={styles.message}>
-            {`Les achats ne sont pas disponibles sur cet appareil pour le moment (connexion à l’${STORE_NAME} impossible).`}
           </Text>
         ) : null}
       </ScrollView>
@@ -217,6 +236,7 @@ export default function PremiumScreen() {
           <GlassButton label="Gérer mon abonnement" icon="settings-outline" size="lg" onPress={() => void manage()} />
         ) : (
           <>
+            {unavailableNote ? <Text style={styles.note}>{unavailableNote}</Text> : null}
             <GlassButton
               label={ctaLabel}
               icon="sparkles-outline"
@@ -227,8 +247,8 @@ export default function PremiumScreen() {
               onPress={() => void subscribe()}
             />
             <Text style={styles.terms}>
-              {terms} Renouvellement automatique, résiliable à tout moment dans les réglages de votre compte {STORE_NAME}, au plus
-              tard 24 heures avant la fin de la période en cours.
+              {terms} Renouvellement automatique, résiliable à tout moment dans vos réglages {STORE_NAME} (au plus tard 24 h avant
+              l’échéance).
             </Text>
           </>
         )}
@@ -270,33 +290,31 @@ const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1 },
   flex: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, gap: spacing.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  close: { alignSelf: 'flex-end' },
+  close: { position: 'absolute', right: spacing.lg, zIndex: 2 },
+  hero: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xxl },
   badge: {
-    alignSelf: 'center',
-    width: 76,
-    height: 76,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: { fontSize: fontSize.heading, fontWeight: '800', color: colors.text, textAlign: 'center', letterSpacing: -0.4 },
   reason: { fontSize: fontSize.bodyLarge, lineHeight: 23, color: colors.textMuted, textAlign: 'center' },
-  benefits: {
-    marginTop: spacing.sm,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  sectionTitle: { fontSize: fontSize.bodyLarge, fontWeight: '800', color: colors.text, marginTop: spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  tile: { flexBasis: '47%', flexGrow: 1, padding: spacing.md, gap: spacing.xs },
+  tileHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   benefitIcon: {
-    width: 36,
-    height: 36,
+    width: 28,
+    height: 28,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primarySoft,
   },
-  benefitTitle: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  benefitDetail: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 1 },
-  plans: { gap: spacing.sm, marginTop: spacing.sm },
+  benefitTitle: { flex: 1, fontSize: fontSize.body - 1, fontWeight: '700', color: colors.text },
+  benefitDetail: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 17 },
+  plans: { gap: spacing.sm, marginTop: spacing.xs },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -324,10 +342,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   activeText: { flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.text },
   message: { fontSize: fontSize.body, lineHeight: 21, color: colors.danger, textAlign: 'center' },
+  note: { fontSize: fontSize.caption, lineHeight: 17, color: colors.textMuted, textAlign: 'center' },
   footer: {
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.md,
+    // Séparation nette avec la liste qui défile au-dessus.
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',

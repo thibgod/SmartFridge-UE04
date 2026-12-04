@@ -65,3 +65,13 @@ export function computeLayout(width: number, isTablet: boolean) {
 }
 
 export type Layout = ReturnType<typeof computeLayout>;
+
+/**
+ * Facteur de taille du texte à partir duquel iOS / Android entrent dans les « tailles d’accessibilité »
+ * (au-delà de « Très grand ») : les lignes côte à côte (photo + texte) passent alors en colonne.
+ */
+export const LARGE_TEXT_SCALE = 1.6;
+
+export function isLargeText(fontScale: number): boolean {
+  return fontScale >= LARGE_TEXT_SCALE;
+}

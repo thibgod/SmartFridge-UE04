@@ -199,6 +199,17 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
               onPress={() => void addMissing()}
             />
           ) : null}
+          <Button
+            label="Prévoir dans ma semaine"
+            icon="calendar-outline"
+            variant="ghost"
+            style={styles.block}
+            onPress={() =>
+              locked
+                ? showPaywall('recipes')
+                : router.push({ pathname: '/meal-plan/add', params: { recipeId: recipe.id, servings: String(servings) } })
+            }
+          />
           {notice ? (
             <View style={styles.notice} accessibilityLiveRegion="polite">
               <Ionicons name="cart" size={18} color={colors.success} />

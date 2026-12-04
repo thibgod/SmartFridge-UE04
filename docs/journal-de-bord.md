@@ -1,10 +1,10 @@
 # Journal de bord de l'équipe – SmartFridge
 
-27 novembre 2026 · Groupe 1A3-3
+4 décembre 2026 · Groupe 1A3-3
 
 ## Avant de commencer
 
-SmartFridge, c'est notre idée d'appli anti-gaspillage : on note ce qu'on a au frigo, et l'appli nous prévient avant que ça périme. Nous l'avons lancée le 14 octobre, et ce journal raconte comment elle a grandi, étape par étape, jusqu'au 27 novembre.
+SmartFridge, c'est notre idée d'appli anti-gaspillage : on note ce qu'on a au frigo, et l'appli nous prévient avant que ça périme. Nous l'avons lancée le 14 octobre, et ce journal raconte comment elle a grandi, étape par étape, jusqu'au 4 décembre.
 
 On est le groupe 1A3-3 en Analyse informatique (UE04).
 
@@ -46,6 +46,12 @@ L'appli est faite avec Expo (React Native), en TypeScript. Elle tourne sur iPhon
 - **26 nov.** Économies du Bilan calculées par rapport à un foyer moyen. Liste de courses avec des quantités logiques selon le rythme du foyer. Mode deux colonnes sur iPad. Préparation du frigo partagé en famille, sans serveur. À l'accueil, les lots d'un même produit sont réunis sur une ligne.
 - **27 nov.** Deuxième rendu au professeur.
 
+## Du 28 novembre au 4 décembre : planning des repas et finitions
+
+- **30 nov.** Un bouton « Annuler » sur les formulaires et une page Premium plus claire. La présentation demande la taille du foyer. Nouveau planning des repas « Ma semaine ». Design « Liquid Glass » étendu au scanner, à la présentation et à la fiche des badges. Captures d'écran pour l'App Store sur iPad. Mise à jour des appareils du groupe.
+- **2 déc.** La liste de courses peut être envoyée vers l'app Rappels de l'iPhone et de l'iPad. Barre d'onglets plus fluide. Mise à jour des correctifs d'Expo. Photos dans « Ma semaine ». Accessibilité : le très grand texte reste lisible sur l'accueil et les courses.
+- **4 déc.** Troisième rendu au professeur.
+
 ## Ce que nous retenons
 
 | Erreur trouvée | Leçon |
@@ -55,6 +61,7 @@ L'appli est faite avec Expo (React Native), en TypeScript. Elle tourne sur iPhon
 | PDF sans couleurs | Vérifier le résultat final, pas seulement le code |
 | Réponse trop sûre sur l'installation sans câble | Vérifier les sources |
 | Compte Apple gratuit plein : impossible d'ajouter un iPhone | Prévoir le compte payant avant d'agrandir l'équipe de test |
+| Wi-Fi qui isole les appareils : mise à jour sans câble impossible | Garder un câble USB pour installer l'appli sur les téléphones |
 
 Il reste à faire :
 

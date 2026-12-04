@@ -8,7 +8,8 @@ import { RECIPES } from '@/data/recipes';
 import { isRecipeLocked } from '@/features/premium/limits';
 import { usePremium } from '@/features/premium/PremiumProvider';
 import { pickPriorityRecipes, rankRecipes } from '@/features/recipes/recipeMatching';
-import { fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
+import { useLargeText } from '@/hooks/useLargeText';
+import { CHROME_FONT_SCALE, fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
 import type { LocalDateString, Product } from '@/types/product';
 import { parseLocalDate } from '@/utils/date';
 
@@ -28,6 +29,8 @@ export function TonightCard({ products, today, threshold }: TonightCardProps) {
   const styles = useStyles();
   const { isPremium } = usePremium();
   // Raccourci de l’accueil : il mène toujours à une recette accessible, jamais à un cadenas.
+  // Très grand texte : photo au-dessus, texte sur toute la largeur (sinon il ne tient plus à côté).
+  const largeText = useLargeText();
   const match = useMemo(() => {
     const available = RECIPES.filter((recipe) => !isRecipeLocked(recipe.id, isPremium));
     return pickPriorityRecipes(rankRecipes(available, products, parseLocalDate(today), threshold), 1)[0];
@@ -46,15 +49,17 @@ export function TonightCard({ products, today, threshold }: TonightCardProps) {
       onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
       accessibilityRole="button"
       accessibilityLabel={`Idée pour ce soir : ${recipe.title}, ${recipe.durationMinutes} minutes. Sauve ${saves}.`}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, largeText && styles.cardStacked, pressed && styles.pressed]}
     >
-      <RecipeImage recipe={recipe} style={styles.image} width={300} />
-      <View style={styles.body}>
-        <Text style={styles.eyebrow}>Idée pour ce soir</Text>
+      <RecipeImage recipe={recipe} style={largeText ? styles.imageStacked : styles.image} width={300} />
+      <View style={largeText ? styles.bodyStacked : styles.body}>
+        <Text style={styles.eyebrow} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
+          Idée pour ce soir
+        </Text>
         <Text style={styles.title} numberOfLines={2}>
           {recipe.title}
         </Text>
-        <Text style={styles.saves} numberOfLines={1}>
+        <Text style={styles.saves} numberOfLines={largeText ? 2 : 1}>
           Sauve : {saves}
         </Text>
         <View style={styles.meta}>
@@ -66,7 +71,7 @@ export function TonightCard({ products, today, threshold }: TonightCardProps) {
           </Text>
         </View>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
+      {largeText ? null : <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />}
     </Pressable>
   );
 }
@@ -85,8 +90,11 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
     ...shadow,
   },
   pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+  cardStacked: { flexDirection: 'column', alignItems: 'stretch', paddingRight: spacing.sm },
   image: { width: 84, height: 84, borderRadius: radius.md },
+  imageStacked: { width: '100%', aspectRatio: 2, borderRadius: radius.md },
   body: { flex: 1, gap: 2 },
+  bodyStacked: { gap: 2, paddingHorizontal: spacing.xs, paddingBottom: spacing.xs },
   eyebrow: {
     fontSize: fontSize.micro + 1,
     fontWeight: '800',
@@ -96,7 +104,7 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
   },
   title: { fontSize: fontSize.bodyLarge - 1, fontWeight: '800', color: colors.text },
   saves: { fontSize: fontSize.caption, color: colors.warning, fontWeight: '700' },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, marginTop: 2 },
   metaText: { fontSize: fontSize.caption, color: colors.textMuted },
   ready: { color: colors.success, fontWeight: '700' },
 }));

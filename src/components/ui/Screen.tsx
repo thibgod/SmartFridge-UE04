@@ -2,7 +2,7 @@ import type { PropsWithChildren, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { fontSize, makeStyles, spacing } from '@/theme';
+import { CHROME_FONT_SCALE, fontSize, HEADING_FONT_SCALE, makeStyles, spacing } from '@/theme';
 
 interface ScreenHeaderProps {
   title: string;
@@ -14,16 +14,30 @@ interface ScreenHeaderProps {
 
 export function ScreenHeader({ title, eyebrow, subtitle, right }: ScreenHeaderProps) {
   const styles = useStyles();
+  // Le sous-titre prend toute la largeur, sous la ligne des boutons : en très grand texte, il ne reste
+  // pas coincé dans la colonne étroite à leur gauche (mots coupés au milieu).
   return (
     <View style={styles.header}>
-      <View style={styles.headerText}>
-        {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
-          {title}
-        </Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      <View style={styles.headerRow}>
+        <View style={styles.headerText}>
+          {eyebrow ? (
+            <Text style={styles.eyebrow} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Text
+            style={styles.title}
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={HEADING_FONT_SCALE}
+          >
+            {title}
+          </Text>
+        </View>
+        {right ? <View style={styles.right}>{right}</View> : null}
       </View>
-      {right ? <View style={styles.right}>{right}</View> : null}
+      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
     </View>
   );
 }
@@ -61,13 +75,8 @@ export function SectionTitle({ title, action, caption }: SectionTitleProps) {
 
 const useStyles = makeStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-    gap: spacing.md,
-  },
+  header: { paddingTop: spacing.md, paddingBottom: spacing.sm },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   headerText: { flex: 1 },
   eyebrow: {
     fontSize: fontSize.caption,

@@ -114,10 +114,19 @@ export const BACKDROP_GLOW = {
 } as const;
 
 /**
- * Barre d’onglets : hauteur dépliée, hauteur réduite au défilement (libellés masqués), et défilement
- * minimal (pt) avant de la réduire, pour ne pas la faire clignoter au moindre mouvement.
+ * Barre d’onglets : hauteur dépliée, hauteur réduite au défilement (libellés masqués), défilement
+ * minimal (pt) avant de la réduire, puis distances parcourues dans un sens avant de changer d’état :
+ * courte pour se réduire, plus longue pour se déplier (le rebond en bas de liste ne la redéplie pas).
  */
-export const TAB_BAR = { height: 64, compactHeight: 50, collapseAfter: 80, directionSlop: 6 } as const;
+export const TAB_BAR = {
+  height: 64,
+  compactHeight: 50,
+  collapseAfter: 80,
+  collapseDistance: 12,
+  expandDistance: 40,
+  /** Durée du passage déplié ↔ réduit (ms), sans rebond. */
+  morphMs: 260,
+} as const;
 
 /**
  * Écart entre la barre d’onglets et le bas de l’écran : posée au niveau de l’indicateur d’accueil (elle
@@ -234,18 +243,27 @@ export function backdropGlowColors(colors: Palette, isDark: boolean): readonly [
   return [compositeOver(colors.primary, LIGHT_GLOW.accentMix, colors.primarySoft), LIGHT_GLOW.sky, LIGHT_GLOW.peach];
 }
 
+export interface TabBarScrollState {
+  collapsed: boolean;
+  /** Point de départ du mouvement en cours : plus haut atteint (dépliée) ou plus bas atteint (réduite). */
+  anchor: number;
+}
+
 /**
- * Réduction de la barre d’onglets selon le défilement (pure, appelée image par image) : on la réduit en
- * descendant au-delà de `collapseAfter`, on la déplie en remontant ou près du haut de la page.
- * Renvoie l’état précédent quand le mouvement est trop petit pour décider.
+ * État de la barre d’onglets au défilement, image par image (fil d’interface). Elle se réduit après
+ * `collapseDistance` pt vers le bas et se déplie après `expandDistance` pt vers le haut, toujours en
+ * haut de page. Mesurer la distance depuis le point de retournement (et non d’une image à l’autre) évite
+ * qu’elle clignote au ralenti de l’inertie ou au rebond en bas de liste.
  */
-export function nextTabBarCollapsed(y: number, previousY: number, collapsed: boolean): boolean {
+export function nextTabBarState(y: number, state: TabBarScrollState): TabBarScrollState {
   'worklet';
-  if (y <= TAB_BAR.collapseAfter) return false;
-  const delta = y - previousY;
-  if (delta > TAB_BAR.directionSlop) return true;
-  if (delta < -TAB_BAR.directionSlop) return false;
-  return collapsed;
+  if (y <= TAB_BAR.collapseAfter) return { collapsed: false, anchor: y };
+  if (state.collapsed) {
+    const anchor = Math.max(state.anchor, y);
+    return anchor - y > TAB_BAR.expandDistance ? { collapsed: false, anchor: y } : { collapsed: true, anchor };
+  }
+  const anchor = Math.min(state.anchor, y);
+  return y - anchor > TAB_BAR.collapseDistance ? { collapsed: true, anchor: y } : { collapsed: false, anchor };
 }
 
 /**
@@ -257,4 +275,21 @@ export function lensIndexAt(x: number, itemWidth: number, inset: number, count: 
   if (itemWidth <= 0 || count <= 0) return { continuous: 0, index: 0 };
   const continuous = Math.min(count - 1, Math.max(0, (x - inset) / itemWidth - 0.5));
   return { continuous, index: Math.round(continuous) };
+}
+
+/**
+ * Aimant de la pastille pendant le glissé : elle colle à l’onglet sous le doigt puis traverse vite
+ * l’intervalle, comme dans Apple Music. Même valeur aux centres et à mi-chemin, sans saut.
+ */
+export function lensMagnet(continuous: number): number {
+  'worklet';
+  const nearest = Math.round(continuous);
+  const offset = continuous - nearest;
+  return nearest + Math.sign(offset) * 0.5 * Math.pow(Math.abs(offset) * 2, 1.7);
+}
+
+/** 0 quand la pastille est sur un onglet, 1 quand elle est à mi-chemin entre deux. */
+export function lensBetween(position: number): number {
+  'worklet';
+  return Math.min(1, Math.abs(position - Math.round(position)) * 2);
 }

@@ -1,6 +1,6 @@
 # Politique de confidentialité — SmartFridge
 
-*Dernière mise à jour : 5 novembre 2026*
+*Dernière mise à jour : 30 novembre 2026*
 
 SmartFridge est une application anti-gaspillage qui fonctionne entièrement sur votre téléphone. Elle ne demande aucun compte et ne contient ni publicité, ni outil de mesure d’audience, ni traceur.
 
@@ -34,6 +34,7 @@ Sur Android, ML Kit peut transmettre à Google des statistiques techniques sur s
 - **Appareil photo** : scanner un code-barres, photographier un ticket, une date ou votre produit. Seule la photo d’un produit que vous choisissez de garder est enregistrée, sur le téléphone.
 - **Photos** : uniquement l’image que vous choisissez vous-même (ticket ou photo de produit).
 - **Notifications** : rappels programmés sur votre téléphone avant la date de péremption de vos produits.
+- **Rappels (iPhone et iPad)** : seulement si vous touchez « Envoyer vers Rappels » dans Courses : les articles à acheter sont ajoutés à une liste « Courses » de l’app Rappels, et SmartFridge lit uniquement cette liste pour éviter les doublons. Rappels les synchronise ensuite selon vos propres réglages iCloud.
 
 ## Abonnement SmartFridge Premium
 

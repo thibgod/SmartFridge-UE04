@@ -4,7 +4,7 @@ import type { ShoppingItem } from '@/types/shopping';
 import { daysBetween, daysUntil, isValidLocalDate, toLocalDateString } from '@/utils/date';
 import { parseWeightKg } from '@/utils/impact';
 import { remainingShare } from '@/utils/remaining';
-import { normalizeText, pluralize } from '@/utils/text';
+import { displayQuantity, normalizeText, pluralize } from '@/utils/text';
 
 /**
  * Suggestions de courses en quantités logiques, calculées sur le téléphone à partir de l’historique.
@@ -155,7 +155,7 @@ function referenceRate(
 
 /** « 2 × 500 g », « 12 » (2 boîtes de 6), « 500 g » pour un lot. */
 export function formatPacks(packs: number, packLabel: string): string {
-  const label = packLabel.trim();
+  const label = displayQuantity(packLabel.trim());
   const pieces = Number(label);
   if (label === '' || pieces === 1) return packs > 1 ? String(packs) : '';
   if (Number.isInteger(pieces) && pieces > 1) return String(packs * pieces);

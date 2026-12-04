@@ -1,13 +1,13 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/EmptyState';
-import { Button } from '@/components/ui/Button';
-import { MIN_TOUCH, PRESSED, fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
+import { GlassButton, GlassSurface } from '@/components/glass';
+import { fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
+import { glassRadius } from '@/theme/liquidGlass';
 import { isPlausibleBarcode, normalizeBarcode } from '@/services/openFoodFacts/client';
 import { goBack } from '@/utils/navigation';
 
@@ -64,17 +64,24 @@ export default function ScanScreen() {
           action={
             <>
               {permission.canAskAgain ? (
-                <Button label="Autoriser l’appareil photo" icon="camera" onPress={() => void requestPermission()} size="lg" />
+                <GlassButton
+                  variant="prominent"
+                  label="Autoriser l’appareil photo"
+                  icon="camera"
+                  onPress={() => void requestPermission()}
+                  size="lg"
+                />
               ) : (
-                <Button
+                <GlassButton
+                  variant="prominent"
                   label="Ouvrir les réglages"
                   icon="settings-outline"
                   onPress={() => void Linking.openSettings()}
                   size="lg"
                 />
               )}
-              <Button label="Saisir le code à la main" variant="secondary" icon="keypad-outline" onPress={() => goToForm()} />
-              <Button label="Annuler" variant="ghost" onPress={goBack} />
+              <GlassButton label="Saisir le code à la main" icon="keypad-outline" onPress={() => goToForm()} />
+              <GlassButton label="Annuler" onPress={goBack} />
             </>
           }
         />
@@ -94,9 +101,11 @@ export default function ScanScreen() {
 
       <View style={[styles.overlay, safePadding]} pointerEvents="box-none">
         <View style={styles.topBar}>
-          <RoundButton icon="close" label="Fermer le scanner" onPress={goBack} />
-          <RoundButton
+          <GlassButton icon="close" iconOnly label="Fermer le scanner" onPress={goBack} />
+          <GlassButton
             icon={torch ? 'flashlight' : 'flashlight-outline'}
+            iconOnly
+            variant={torch ? 'prominent' : 'glass'}
             label={torch ? 'Éteindre la lampe' : 'Allumer la lampe'}
             onPress={() => setTorch((value) => !value)}
           />
@@ -104,54 +113,26 @@ export default function ScanScreen() {
 
         <View style={styles.frameWrapper} pointerEvents="none">
           <View style={styles.frame} />
-          <Text style={styles.hint}>Placez le code-barres dans le cadre</Text>
+          <GlassSurface material="clear" radius={glassRadius.pill} style={styles.hintPill}>
+            <Text style={styles.hint}>Placez le code-barres dans le cadre</Text>
+          </GlassSurface>
         </View>
 
         <View style={styles.bottom}>
-          <Button label="Saisir le code à la main" variant="secondary" icon="keypad-outline" onPress={() => goToForm()} />
+          <GlassButton label="Saisir le code à la main" icon="keypad-outline" size="lg" onPress={() => goToForm()} />
         </View>
       </View>
     </View>
   );
 }
 
-function RoundButton({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: 'close' | 'flashlight' | 'flashlight-outline';
-  label: string;
-  onPress: () => void;
-}) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.round, pressed && PRESSED]}
-      hitSlop={8}
-    >
-      <Ionicons name={icon} size={24} color="#FFFFFF" />
-    </Pressable>
-  );
-}
-
 const useStyles = makeStyles(({ colors }) => ({
   fill: { flex: 1, backgroundColor: '#000000' },
   center: { alignItems: 'center', justifyContent: 'center' },
-  permission: { backgroundColor: colors.background, justifyContent: 'center' },
+  // Pas de fond : le fond d’ambiance de la pile passe derrière le verre.
+  permission: { backgroundColor: 'transparent', justifyContent: 'center' },
   overlay: { flex: 1, justifyContent: 'space-between' },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', padding: spacing.lg },
-  round: {
-    width: MIN_TOUCH,
-    height: MIN_TOUCH,
-    borderRadius: MIN_TOUCH / 2,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   frameWrapper: { alignItems: 'center', gap: spacing.lg },
   frame: {
     width: '78%',
@@ -161,16 +142,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.xl,
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
-  hint: {
-    color: '#FFFFFF',
-    fontSize: fontSize.bodyLarge,
-    fontWeight: '600',
-    textAlign: 'center',
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-  },
+  hintPill: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  hint: { color: colors.text, fontSize: fontSize.bodyLarge, fontWeight: '600', textAlign: 'center' },
   bottom: { padding: spacing.lg },
 }));

@@ -3,7 +3,7 @@ import { Pressable, TextInput } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { GlassSurface } from '@/components/glass';
-import { MIN_TOUCH, PRESSED, fontSize, makeStyles, spacing, useTheme } from '@/theme';
+import { CHROME_FONT_SCALE, MIN_TOUCH, PRESSED, fontSize, makeStyles, spacing, useTheme } from '@/theme';
 import { glassRadius } from '@/theme/liquidGlass';
 
 interface SearchBarProps {
@@ -25,6 +25,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Rechercher un pr
         placeholder={placeholder}
         placeholderTextColor={colors.textSubtle}
         style={styles.input}
+        maxFontSizeMultiplier={CHROME_FONT_SCALE}
         returnKeyType="search"
         autoCorrect={false}
         clearButtonMode="never"

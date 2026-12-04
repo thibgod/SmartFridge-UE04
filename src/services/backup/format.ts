@@ -3,7 +3,9 @@ import { sanitizeSettings } from '@/repositories/settingsRepository';
 import type { Product, ProductCategory, ProductLocation, ProductStatus } from '@/types/product';
 import { MAIN_PLACE, normalizePlaceName, PLACE_ICONS, PLACE_NAME_MAX_LENGTH, type Place } from '@/features/places/places';
 import type { AppSettings } from '@/types/settings';
-import type { CookedEntry } from '@/types/recipeLog';
+import { RECIPES } from '@/data/recipes';
+import { parseMealPlanEntry } from '@/features/recipes/mealPlan';
+import type { CookedEntry, MealPlanEntry } from '@/types/recipeLog';
 import type { ShoppingItem } from '@/types/shopping';
 import { isValidLocalDate } from '@/utils/date';
 import { isLocalPhoto } from '@/utils/photo';
@@ -15,21 +17,18 @@ import { isValidRemaining } from '@/utils/remaining';
  * Versionné pour rester lisible par les futures versions de l’app.
  */
 export const BACKUP_FORMAT = 'smartfridge-backup';
-/** v2 : liste de courses ; v3 : recettes favorites et historique ; v4 : lieux. Les anciennes versions restent lisibles. */
-export const BACKUP_VERSION = 4;
+/**
+ * v2 : liste de courses ; v3 : recettes favorites et historique ; v4 : lieux ; v5 : planning des repas.
+ * Les anciennes versions restent lisibles.
+ */
+export const BACKUP_VERSION = 5;
 
 /**
  * Restent propres à chaque téléphone : l’état d’interface (présentation vue, astuce comprise) et tout
  * ce qui touche à Premium (un fichier importé ne doit ni accorder l’abonnement ni remettre à zéro les quotas).
  */
 type LocalOnlyKey =
-  | 'onboardingDone'
-  | 'swipeHintSeen'
-  | 'receiptUsage'
-  | 'premiumCached'
-  | 'lastAutoBackupAt'
-  | 'currentPlaceId'
-  | 'seenBadges';
+  'onboardingDone' | 'swipeHintSeen' | 'receiptUsage' | 'premiumCached' | 'lastAutoBackupAt' | 'currentPlaceId' | 'seenBadges';
 type BackupSettings = Omit<AppSettings, LocalOnlyKey>;
 
 function withoutLocalOnly(settings: AppSettings): BackupSettings {
@@ -56,6 +55,7 @@ export interface BackupFile {
   recipeFavorites: string[];
   recipeHistory: CookedEntry[];
   places: Place[];
+  mealPlan: MealPlanEntry[];
 }
 
 /** Données facultatives d’une sauvegarde, au-delà des produits et réglages. */
@@ -64,6 +64,7 @@ export interface BackupExtras {
   recipeFavorites?: readonly string[];
   recipeHistory?: readonly CookedEntry[];
   places?: readonly Place[];
+  mealPlan?: readonly MealPlanEntry[];
 }
 
 export interface ParsedBackup {
@@ -73,6 +74,7 @@ export interface ParsedBackup {
   recipeFavorites: string[];
   recipeHistory: CookedEntry[];
   places: Place[];
+  mealPlan: MealPlanEntry[];
   /** Entrées illisibles ignorées. */
   skipped: number;
   exportedAt: string | null;
@@ -97,6 +99,7 @@ export function buildBackup(
     recipeFavorites: [...(extras.recipeFavorites ?? [])],
     recipeHistory: [...(extras.recipeHistory ?? [])],
     places: [...(extras.places ?? [])],
+    mealPlan: [...(extras.mealPlan ?? [])],
   };
 }
 
@@ -234,6 +237,13 @@ export function parseBackup(text: string): ParsedBackup {
     });
   }
 
+  const recipeIds = new Set(RECIPES.map((recipe) => recipe.id));
+  const mealPlan: MealPlanEntry[] = [];
+  for (const raw of Array.isArray(backup.mealPlan) ? backup.mealPlan : []) {
+    const entry = parseMealPlanEntry(raw, recipeIds);
+    if (entry && !mealPlan.some((meal) => meal.id === entry.id)) mealPlan.push(entry);
+  }
+
   return {
     products,
     settings,
@@ -241,6 +251,7 @@ export function parseBackup(text: string): ParsedBackup {
     recipeFavorites,
     recipeHistory,
     places,
+    mealPlan,
     skipped,
     exportedAt: isIsoDate(backup.exportedAt) ? backup.exportedAt : null,
   };

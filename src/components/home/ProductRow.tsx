@@ -13,6 +13,8 @@ import { formatDayMonth, isValidLocalDate } from '@/utils/date';
 import { getCompactExpiryLabel, getExpiryInfo } from '@/utils/expiry';
 import { haptics } from '@/utils/haptics';
 import { formatRemaining } from '@/utils/remaining';
+import { displayQuantity } from '@/utils/text';
+import { useLargeText } from '@/hooks/useLargeText';
 
 interface ProductRowProps {
   product: Product;
@@ -55,6 +57,8 @@ function ProductRowComponent({
 }: ProductRowProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  // Très grand texte : le nom passe à la ligne au lieu d’être coupé, la date se place dessous.
+  const largeText = useLargeText();
   const expiry = getExpiryInfo(product.expiresAt, new Date(), urgentThreshold);
   const tone = expiryColors(colors, expiry.level);
   const location = LOCATIONS[product.location];
@@ -118,6 +122,15 @@ function ProductRowComponent({
     );
   };
 
+  const expiryPill = (
+    <View style={[styles.pill, largeText && styles.pillStacked, { backgroundColor: tone.bg }]}>
+      {expiry.level === 'ok' ? null : <Ionicons name={tone.icon} size={13} color={tone.fg} />}
+      <Text style={[styles.pillText, { color: tone.fg }]} numberOfLines={1} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
+        {getCompactExpiryLabel(expiry.days)}
+      </Text>
+    </View>
+  );
+
   return (
     // Fondu quand la ligne quitte la liste (consommé, jeté ou filtré) : les suivantes remontent en douceur.
     <Animated.View exiting={FadeOut.duration(220)} style={styles.swipeContainer}>
@@ -159,13 +172,13 @@ function ProductRowComponent({
           onAccessibilityAction={(event) =>
             onClose(product, event.nativeEvent.actionName === 'consumed' ? 'consumed' : 'discarded')
           }
-          style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.row, largeText && styles.rowStacked, pressed && styles.pressed]}
         >
           <FoodImage name={product.name} category={product.category} uri={product.imageUri} size={52} radius={radius.md} />
 
-          <View style={styles.info}>
+          <View style={largeText ? styles.infoStacked : styles.info}>
             <View style={styles.nameRow}>
-              <Text style={styles.name} numberOfLines={1}>
+              <Text style={styles.name} numberOfLines={largeText ? 3 : 1}>
                 {product.name}
               </Text>
               {grouped ? (
@@ -178,26 +191,22 @@ function ProductRowComponent({
             </View>
             <View style={styles.metaRow}>
               <Ionicons name={location.icon} size={13} color={colors.textMuted} />
-              <Text style={styles.meta} numberOfLines={1}>
+              <Text style={styles.meta} numberOfLines={largeText ? 3 : 1}>
                 {location.label}
                 {grouped
                   ? lastExpiresAt && isValidLocalDate(lastExpiresAt) && lastExpiresAt !== product.expiresAt
                     ? ` · jusqu’au ${formatDayMonth(lastExpiresAt)}`
-                    : ` · ${product.quantity || `${lotCount} lots`}`
-                  : `${product.quantity ? ` · ${product.quantity}` : ''}${
+                    : ` · ${product.quantity ? displayQuantity(product.quantity) : `${lotCount} lots`}`
+                  : `${product.quantity ? ` · ${displayQuantity(product.quantity)}` : ''}${
                       product.remaining ? ` · reste ${formatRemaining(product.remaining)}` : product.openedAt ? ' · entamé' : ''
                     }`}
               </Text>
               {grouped ? <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textMuted} /> : null}
             </View>
+            {largeText ? expiryPill : null}
           </View>
 
-          <View style={[styles.pill, { backgroundColor: tone.bg }]}>
-            {expiry.level === 'ok' ? null : <Ionicons name={tone.icon} size={13} color={tone.fg} />}
-            <Text style={[styles.pillText, { color: tone.fg }]} numberOfLines={1} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
-              {getCompactExpiryLabel(expiry.days)}
-            </Text>
-          </View>
+          {largeText ? null : expiryPill}
         </Pressable>
       </ReanimatedSwipeable>
     </Animated.View>
@@ -221,7 +230,10 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
   },
   pressed: { backgroundColor: colors.surfaceMuted },
   info: { flex: 1, gap: 4 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
+  rowStacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  infoStacked: { alignSelf: 'stretch', gap: 4 },
+  pillStacked: { alignSelf: 'flex-start' },
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs + 2 },
   lotBadge: {
     paddingHorizontal: spacing.xs + 2,
     paddingVertical: 1,

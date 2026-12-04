@@ -122,6 +122,7 @@ alimentaire (ex. 3017620422003). Les notifications sont des rappels locaux progr
 | --- | --- | --- |
 | `store/app-store-iphone-6.9/` (7 images) | 1320 × 2868, PNG opaque | App Store, iPhone 6,9 pouces (sert aussi aux tailles inférieures) |
 | `store/app-store-iphone-duo/` | 1398 × 2034, JPEG | App Store, iPhone Duo déplié : affiche le badge « optimisé pour iPhone Duo » |
+| `store/app-store-ipad-13/` (6 images) | 2064 × 2752, PNG opaque | App Store, iPad 13 pouces en portrait (sert aussi aux iPad plus petits) |
 | `store/google-play-phone/` (7 images) | 1080 × 1920 (9:16) | Google Play, téléphone |
 | `store/google-play-banniere-1024x500.png` | 1024 × 500 | Google Play, bannière obligatoire |
 | `store/google-play-icone-512.png` | 512 × 512 | Google Play, icône de la fiche |
@@ -134,9 +135,11 @@ faites avec des données de démonstration (aucune donnée personnelle), barre d
 vérifiez dans App Store Connect la taille exacte demandée pour l’iPhone Duo et ajoutez-en d’autres au besoin
 depuis Device Hub (Xcode 27.1).
 
-**iPad** : l’app est proposée sur iPad (`supportsTablet` dans `app.json`). App Store Connect exige alors des
-captures **iPad 13 pouces** (2064 × 2752 en portrait ou 2752 × 2064 en paysage) : elles ne sont **pas encore
-faites**. À l’horizontale, l’accueil s’affiche en deux colonnes : une capture en paysage le met en valeur.
+**iPad** : l’app est proposée sur iPad (`supportsTablet` dans `app.json`), App Store Connect exige donc des
+captures **iPad 13 pouces**. Elles sont dans `store/app-store-ipad-13/` (portrait, 2064 × 2752) : accueil en deux
+colonnes, recettes, fiche recette, « Ma semaine », courses, Bilan. Faites sur le simulateur iPad Pro 13 pouces (M5),
+en mode « Apps en plein écran », avec des données de démonstration, Premium forcé le temps des captures et barre
+d’état à 9:41 (`xcrun simctl status_bar … override --time 09:41`).
 
 ## Avant d’envoyer une version aux stores
 

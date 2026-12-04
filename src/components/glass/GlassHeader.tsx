@@ -16,8 +16,8 @@ import { CHROME_FONT_SCALE, CONTENT_MAX_WIDTH, fontSize, makeStyles, spacing, TA
 import { GlassSurface } from './GlassSurface';
 import { useGlass } from './useGlass';
 
-/** Hauteur de la barre, hors encoche / Dynamic Island. */
-export const GLASS_HEADER_BAR_HEIGHT = 52;
+/** Hauteur de la barre, hors encoche / Dynamic Island : 6 pt d’air autour des boutons ronds (48 pt). */
+export const GLASS_HEADER_BAR_HEIGHT = 60;
 
 /** Bas de la barre en verre (sous l’encoche) : là où le contenu commence à passer dessous. */
 export function useGlassHeaderInset(): number {

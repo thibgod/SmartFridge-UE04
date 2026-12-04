@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/Button';
-import { HEADING_FONT_SCALE, fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
+import { ServingsStepper } from '@/components/recipes/ServingsStepper';
+import { GlassButton, GlassCard } from '@/components/glass';
+import { HEADING_FONT_SCALE, fontSize, makeStyles, spacing, useTheme } from '@/theme';
 import { useProducts } from '@/features/products/ProductsProvider';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import type { IconName } from '@/types/content';
+import { HOUSEHOLD_LIMITS, type Household } from '@/types/settings';
 import { haptics } from '@/utils/haptics';
 import { goBack } from '@/utils/navigation';
 
@@ -16,6 +18,8 @@ interface Step {
   title: string;
   text: string;
   points: string[];
+  /** Étape « Votre foyer » : les compteurs remplacent la liste de points. */
+  household?: boolean;
 }
 
 const STEPS: Step[] = [
@@ -41,6 +45,13 @@ const STEPS: Step[] = [
     ],
   },
   {
+    icon: 'people',
+    title: 'Combien êtes-vous à la maison ?',
+    text: 'Pour vous proposer des quantités justes dans la liste de courses, sans vous pousser à trop acheter.',
+    points: [],
+    household: true,
+  },
+  {
     icon: 'notifications',
     title: 'Être prévenu à temps',
     text: 'Un rappel la veille de la date de péremption, à l’heure que vous choisissez.',
@@ -58,7 +69,8 @@ export default function OnboardingScreen() {
   // Dans un écran plein modal, les marges de sécurité sont appliquées explicitement.
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
-  const { updateSettings } = useSettings();
+  const { settings, updateSettings } = useSettings();
+  const [household, setHousehold] = useState<Household>(() => settings.household ?? { adults: 2, children: 0 });
   const { requestNotifications } = useProducts();
   const step = STEPS[index] ?? STEPS[0]!;
   const isLast = index === STEPS.length - 1;
@@ -72,9 +84,7 @@ export default function OnboardingScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom }]}>
-      <View style={styles.top}>
-        {!isLast ? <Button label="Passer" variant="ghost" onPress={() => finish(false)} style={styles.skip} /> : null}
-      </View>
+      <View style={styles.top}>{!isLast ? <GlassButton label="Passer" size="sm" onPress={() => finish(false)} /> : null}</View>
 
       {/* Défilable : en très grand texte, le contenu ne passe plus sous les boutons. */}
       <ScrollView
@@ -90,14 +100,40 @@ export default function OnboardingScreen() {
           {step.title}
         </Text>
         <Text style={styles.text}>{step.text}</Text>
-        <View style={styles.points}>
-          {step.points.map((point) => (
-            <View key={point} style={styles.point}>
-              <Ionicons name="checkmark-circle" size={22} color={colors.success} />
-              <Text style={styles.pointText}>{point}</Text>
+        {step.household ? (
+          <GlassCard style={styles.points}>
+            <View style={styles.counter}>
+              <Text style={styles.pointText}>Adultes et adolescents</Text>
+              <ServingsStepper
+                value={household.adults}
+                min={HOUSEHOLD_LIMITS.adults.min}
+                max={HOUSEHOLD_LIMITS.adults.max}
+                unit={['adulte', 'adultes']}
+                onChange={(adults) => setHousehold((h) => ({ ...h, adults }))}
+              />
             </View>
-          ))}
-        </View>
+            <View style={styles.counter}>
+              <Text style={styles.pointText}>Enfants de moins de 12 ans</Text>
+              <ServingsStepper
+                value={household.children}
+                min={HOUSEHOLD_LIMITS.children.min}
+                max={HOUSEHOLD_LIMITS.children.max}
+                unit={['enfant', 'enfants']}
+                onChange={(children) => setHousehold((h) => ({ ...h, children }))}
+              />
+            </View>
+            <Text style={styles.note}>Modifiable à tout moment dans les réglages, rubrique « Votre foyer ».</Text>
+          </GlassCard>
+        ) : (
+          <GlassCard style={styles.points}>
+            {step.points.map((point) => (
+              <View key={point} style={styles.point}>
+                <Ionicons name="checkmark-circle" size={22} color={colors.success} />
+                <Text style={styles.pointText}>{point}</Text>
+              </View>
+            ))}
+          </GlassCard>
+        )}
       </ScrollView>
 
       <View style={[styles.bottom, styles.column]}>
@@ -108,16 +144,25 @@ export default function OnboardingScreen() {
         </View>
         {isLast ? (
           <>
-            <Button label="Activer les rappels" icon="notifications-outline" size="lg" onPress={() => finish(true)} />
-            <Button label="Plus tard" variant="ghost" onPress={() => finish(false)} />
+            <GlassButton
+              variant="prominent"
+              label="Activer les rappels"
+              icon="notifications-outline"
+              size="lg"
+              onPress={() => finish(true)}
+            />
+            <GlassButton label="Plus tard" onPress={() => finish(false)} />
           </>
         ) : (
-          <Button
+          <GlassButton
+            variant="prominent"
             label="Continuer"
             icon="arrow-forward"
             size="lg"
             onPress={() => {
               haptics.select();
+              // Le foyer n’est enregistré que si la personne a vu la question et continué.
+              if (step.household) void updateSettings({ household });
               setIndex((i) => i + 1);
             }}
           />
@@ -128,9 +173,9 @@ export default function OnboardingScreen() {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl },
-  top: { alignItems: 'flex-end', minHeight: 48 },
-  skip: { paddingHorizontal: spacing.md },
+  // Pas de fond : le fond d’ambiance de la pile (halos) passe derrière le verre.
+  screen: { flex: 1, paddingHorizontal: spacing.xl },
+  top: { alignItems: 'flex-end', justifyContent: 'center', minHeight: 48 },
   flex: { flex: 1 },
   // iPad : une colonne de lecture, pas une page étirée sur toute la largeur.
   column: { width: '100%', maxWidth: 560, alignSelf: 'center' },
@@ -147,15 +192,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   title: { fontSize: fontSize.heading, fontWeight: '800', color: colors.text, textAlign: 'center' },
   text: { fontSize: fontSize.bodyLarge, color: colors.textMuted, textAlign: 'center', lineHeight: 24 },
-  points: {
-    marginTop: spacing.lg,
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-  },
+  points: { marginTop: spacing.lg, gap: spacing.md },
   point: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   pointText: { flex: 1, fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+  counter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, flexWrap: 'wrap' },
+  note: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 18 },
   bottom: { gap: spacing.sm, paddingTop: spacing.sm, paddingBottom: spacing.lg },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginBottom: spacing.md },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border },

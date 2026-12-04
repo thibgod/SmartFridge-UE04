@@ -3,8 +3,10 @@ import {
   backdropWorstColor,
   compositeOver,
   concentricRadius,
+  lensBetween,
   lensIndexAt,
-  nextTabBarCollapsed,
+  lensMagnet,
+  nextTabBarState,
   PROMINENT_VEIL,
   TAB_BAR,
   glassPalette,
@@ -102,19 +104,48 @@ describe('fond d’ambiance', () => {
 });
 
 describe('réduction de la barre d’onglets au défilement', () => {
+  // Suit une suite de positions comme le ferait la barre, image par image.
+  const run = (positions: number[]) =>
+    positions.reduce((state, y) => nextTabBarState(y, state), { collapsed: false, anchor: positions[0] ?? 0 });
+
   it('reste dépliée près du haut de la page', () => {
-    expect(nextTabBarCollapsed(40, 10, false)).toBe(false);
-    expect(nextTabBarCollapsed(TAB_BAR.collapseAfter, 0, true)).toBe(false);
+    expect(run([0, 40, TAB_BAR.collapseAfter]).collapsed).toBe(false);
+    expect(nextTabBarState(20, { collapsed: true, anchor: 400 }).collapsed).toBe(false);
   });
 
-  it('se réduit en descendant et se déplie en remontant', () => {
-    expect(nextTabBarCollapsed(300, 280, false)).toBe(true);
-    expect(nextTabBarCollapsed(260, 280, true)).toBe(false);
+  it('se réduit en descendant', () => {
+    expect(run([100, 105, 110, 120]).collapsed).toBe(true);
   });
 
-  it('ignore les petits mouvements', () => {
-    expect(nextTabBarCollapsed(302, 300, true)).toBe(true);
-    expect(nextTabBarCollapsed(302, 300, false)).toBe(false);
+  it('ignore les petits mouvements vers le bas', () => {
+    expect(run([100, 104, 108]).collapsed).toBe(false);
+  });
+
+  it('ne se déplie qu’après une vraie remontée, pas au rebond en bas de liste', () => {
+    // Descente jusqu’à 900, rebond de 30 pt au-delà puis retour : elle reste réduite.
+    expect(run([100, 300, 900, 930, 915, 900]).collapsed).toBe(true);
+    // Remontée franche : elle se déplie.
+    expect(run([100, 300, 900, 880, 850]).collapsed).toBe(false);
+  });
+
+  it('se réduit à nouveau si l’on redescend après s’être déplié', () => {
+    expect(run([100, 300, 900, 850, 870]).collapsed).toBe(true);
+  });
+});
+
+describe('pastille aimantée pendant le glissé', () => {
+  it('colle à l’onglet puis traverse vite l’intervalle, sans saut', () => {
+    expect(lensMagnet(2)).toBe(2);
+    expect(lensMagnet(2.5)).toBeCloseTo(2.5);
+    expect(lensMagnet(2.2)).toBeGreaterThan(2);
+    expect(lensMagnet(2.2)).toBeLessThan(2.2);
+    expect(lensMagnet(2.8)).toBeGreaterThan(2.8);
+  });
+
+  it('mesure l’écart à l’onglet le plus proche', () => {
+    expect(lensBetween(3)).toBe(0);
+    expect(lensBetween(3.5)).toBe(1);
+    expect(lensBetween(3.25)).toBeCloseTo(0.5);
   });
 });
 

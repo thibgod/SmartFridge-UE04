@@ -20,14 +20,14 @@ export function AutoBackupRunner() {
   const { settings, updateSettings } = useSettings();
   const { products, isLoading } = useProducts();
   const { items: shoppingItems } = useShopping();
-  const { favorites, history } = useRecipeLog();
+  const { favorites, history, mealPlan } = useRecipeLog();
   const { places } = usePlaces();
   const running = useRef(false);
 
   // Dernières données connues, lues au moment de la sauvegarde (pas de relance à chaque modification).
-  const latest = useRef({ products, settings, shoppingItems, favorites, history, places });
+  const latest = useRef({ products, settings, shoppingItems, favorites, history, places, mealPlan });
   useEffect(() => {
-    latest.current = { products, settings, shoppingItems, favorites, history, places };
+    latest.current = { products, settings, shoppingItems, favorites, history, places, mealPlan };
   });
 
   const enabled = Platform.OS !== 'web' && isPremium && settings.autoBackup && !isLoading;
@@ -47,6 +47,7 @@ export function AutoBackupRunner() {
           recipeFavorites: [...data.favorites],
           recipeHistory: data.history,
           places: data.places,
+          mealPlan: data.mealPlan,
         });
         await updateSettings({ lastAutoBackupAt: now.toISOString() });
       } catch (error) {

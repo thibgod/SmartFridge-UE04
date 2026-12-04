@@ -9,6 +9,8 @@ import type { Product } from '@/types/product';
 import { formatDayMonth, toLocalDateString } from '@/utils/date';
 import { getCompactExpiryLabel, getExpiryInfo } from '@/utils/expiry';
 import { formatRemaining } from '@/utils/remaining';
+import { displayQuantity } from '@/utils/text';
+import { useLargeText } from '@/hooks/useLargeText';
 
 interface LotRowProps {
   /** Premier lot d’un paquet de lots identiques. */
@@ -23,11 +25,16 @@ interface LotRowProps {
 function LotRowComponent({ product, count = 1, urgentThreshold, onPress }: LotRowProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const largeText = useLargeText();
   const reduceMotion = useReducedMotion();
   const expiry = getExpiryInfo(product.expiresAt, new Date(), urgentThreshold);
   const tone = expiryColors(colors, expiry.level);
   const added = formatDayMonth(toLocalDateString(new Date(product.addedAt)));
-  const quantity = product.quantity ? `${count > 1 ? `${count} × ` : ''}${product.quantity}` : count > 1 ? `${count} lots` : '';
+  const quantity = product.quantity
+    ? `${count > 1 ? `${count} × ` : ''}${displayQuantity(product.quantity)}`
+    : count > 1
+      ? `${count} lots`
+      : '';
   const details = [
     quantity,
     `${count > 1 ? 'ajoutés' : 'ajouté'} le ${added}`,
@@ -52,7 +59,7 @@ function LotRowComponent({ product, count = 1, urgentThreshold, onPress }: LotRo
             {getCompactExpiryLabel(expiry.days)}
           </Text>
         </View>
-        <Text style={styles.details} numberOfLines={1}>
+        <Text style={styles.details} numberOfLines={largeText ? 3 : 1}>
           {details.join(' · ')}
         </Text>
         <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />

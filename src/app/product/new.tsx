@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { LOCATION_PHRASE, ProductForm } from '@/components/ProductForm';
@@ -45,17 +46,20 @@ export default function NewProductScreen() {
   // Version gratuite pleine : on le dit avant la saisie plutôt qu’après, et rien n’est retiré.
   if (remainingProductSlots(activeProducts.length, isPremium) === 0) {
     return (
-      <EmptyState
-        icon="sparkles-outline"
-        title={`${FREE_PRODUCT_LIMIT} produits suivis`}
-        message={`C’est la limite de la version gratuite. Marquez des produits comme consommés ou jetés pour faire de la place, ou passez à Premium pour en suivre autant que vous voulez.`}
-        action={
-          <>
-            <Button label="Découvrir Premium" icon="sparkles-outline" size="lg" onPress={() => showPaywall('products')} />
-            <Button label="Retour au frigo" variant="ghost" onPress={goBack} />
-          </>
-        }
-      />
+      // Centré dans la feuille : rien ne passe sous la barre de titre transparente.
+      <View style={limitStyles.center}>
+        <EmptyState
+          icon="sparkles-outline"
+          title={`${FREE_PRODUCT_LIMIT} produits suivis`}
+          message={`C’est la limite de la version gratuite. Marquez des produits comme consommés ou jetés pour faire de la place, ou passez à Premium pour en suivre autant que vous voulez.`}
+          action={
+            <>
+              <Button label="Découvrir Premium" icon="sparkles-outline" size="lg" onPress={() => showPaywall('products')} />
+              <Button label="Retour au frigo" variant="ghost" onPress={goBack} />
+            </>
+          }
+        />
+      </View>
     );
   }
   return <NewProductForm />;
@@ -154,3 +158,7 @@ function NewProductForm() {
     />
   );
 }
+
+const limitStyles = StyleSheet.create({
+  center: { flex: 1, justifyContent: 'center' },
+});

@@ -16,12 +16,15 @@ export function RecipeImage({
   style,
   width = 640,
   creditBottom,
+  iconSize = 40,
 }: {
   recipe: Recipe;
   style?: StyleProp<ViewStyle>;
   width?: number;
   /** Affiche le crédit de la photo (affichage en grand), à cette distance du bas. */
   creditBottom?: number;
+  /** Taille de l’icône affichée en attendant la photo (vignettes : plus petite). */
+  iconSize?: number;
 }) {
   const { colors } = useTheme();
   const uri = useCatalogImage(RECIPE_IMAGES[recipe.id], width);
@@ -29,7 +32,7 @@ export function RecipeImage({
 
   return (
     <View style={[styles.frame, { backgroundColor: colors.primarySoft }, style]} accessibilityIgnoresInvertColors>
-      <Ionicons name={recipe.icon} size={40} color={colors.primary} />
+      <Ionicons name={recipe.icon} size={iconSize} color={colors.primary} />
       {uri && !failed ? (
         <Image
           source={{ uri, headers: IMAGE_HEADERS }}

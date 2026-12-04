@@ -93,6 +93,17 @@ const MIGRATIONS: readonly string[] = [
   ALTER TABLE products ADD COLUMN place_id TEXT;
   CREATE INDEX IF NOT EXISTS idx_products_place ON products (place_id, status);
   `,
+  // v9 — planning des repas (« Ma semaine »)
+  `
+  CREATE TABLE IF NOT EXISTS meal_plan (
+    id TEXT PRIMARY KEY NOT NULL,
+    recipe_id TEXT NOT NULL,
+    day TEXT NOT NULL,
+    servings INTEGER NOT NULL DEFAULT 2,
+    added_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_meal_plan_day ON meal_plan (day);
+  `,
 ];
 
 export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
