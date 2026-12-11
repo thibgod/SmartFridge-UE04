@@ -1,17 +1,18 @@
-import type { Product } from '@/types/product';
+import type { LocalDateString, Product } from '@/types/product';
 import type { AverageComparison, WasteStats } from '@/types/stats';
 
 import { daysBetween, isValidLocalDate, toLocalDateString } from './date';
 import { DEFAULT_URGENT_THRESHOLD } from './expiry';
 import { isValidPrice, toCents } from './price';
-import { remainingShare } from './remaining';
+import { REFERENCE_SETTINGS, lostCentsOf, referenceRates } from './reference';
 
 /**
  * Part des courses alimentaires jetée par un foyer moyen, en valeur.
  * Ordre de grandeur prudent tiré de deux sources concordantes :
  * - WRAP / Defra (Royaume-Uni, 2021-2022) : environ 15 % des aliments achetés finissent à la poubelle ;
  * - ADEME (France) : environ 29 kg et 108 € jetés par personne et par an à la maison.
- * L’objectif est de situer l’utilisateur, pas de faire une mesure exacte.
+ * L’objectif est de situer l’utilisateur, pas de faire une mesure exacte. C’est le point de départ des taux
+ * de référence par catégorie (`REFERENCE_SETTINGS`, utils/reference.ts).
  */
 export const AVERAGE_WASTE_SHARE = 0.15;
 /** Écart (en points) en dessous duquel on se dit « dans la moyenne ». */
@@ -26,7 +27,7 @@ export function closedAmounts(product: Product): { eatenCents: number; lostCents
   const cents = toCents(product.price);
   if (product.status === 'consumed') return { eatenCents: cents, lostCents: 0 };
   if (product.status !== 'discarded') return { eatenCents: 0, lostCents: 0 };
-  const lostCents = Math.round(cents * remainingShare(product.remaining));
+  const lostCents = lostCentsOf(product);
   return { eatenCents: cents - lostCents, lostCents };
 }
 
@@ -42,26 +43,37 @@ export function isRescued(product: Product, urgentThreshold: number = DEFAULT_UR
 }
 
 /**
- * Économie par rapport à un foyer moyen : ce qu’il aurait jeté sur les mêmes courses,
- * moins ce que l’utilisateur a réellement jeté. Jamais négatif.
+ * Assez d’achats suivis pour afficher « Économisés » (même seuil qu’un trimestre de référence) : en dessous,
+ * un seul produit jeté donnerait un montant au hasard qui décourage sans rien dire des habitudes.
  */
-export function avoidedVsAverage(trackedCents: number, lostCents: number): number {
-  return Math.max(0, Math.round(trackedCents * AVERAGE_WASTE_SHARE) - lostCents);
-}
+export const hasEnoughSavingsData = (stats: WasteStats): boolean => stats.trackedCents >= REFERENCE_SETTINGS.minQuarterCents;
 
-/** Situe l’utilisateur par rapport au foyer moyen ; null sans produit au prix connu. */
+/** Situe l’utilisateur par rapport à sa référence (foyer moyen au départ) ; null sans produit au prix connu. */
 export function compareToAverage(stats: WasteStats): AverageComparison | null {
-  if (stats.wasteShare === null) return null;
-  const gap = stats.wasteShare - AVERAGE_WASTE_SHARE;
+  if (stats.wasteShare === null || stats.referenceShare === null) return null;
+  const gap = stats.wasteShare - stats.referenceShare;
   return {
     share: stats.wasteShare,
-    averageShare: AVERAGE_WASTE_SHARE,
+    averageShare: stats.referenceShare,
     avoidedCents: stats.avoidedCents,
+    adapted: stats.referenceAdapted,
     verdict: Math.abs(gap) < SIMILAR_MARGIN ? 'similar' : gap < 0 ? 'better' : 'worse',
   };
 }
 
-export function computeWasteStats(products: readonly Product[], urgentThreshold: number = DEFAULT_URGENT_THRESHOLD): WasteStats {
+/**
+ * Statistiques des produits `products`. Les taux de référence sont calculés sur tout l’historique `history`
+ * (par défaut les mêmes produits) : une période filtrée garde ainsi les taux du trimestre de chaque produit.
+ */
+export function computeWasteStats(
+  products: readonly Product[],
+  urgentThreshold: number = DEFAULT_URGENT_THRESHOLD,
+  history: readonly Product[] = products,
+): WasteStats {
+  const rateOf = referenceRates(history);
+  // Somme exacte de prix × taux, arrondie une seule fois (arrondir produit par produit ferait dériver le total).
+  let referenceCents = 0;
+  let referenceAdapted = false;
   let consumedCount = 0;
   let discardedCount = 0;
   let eatenCents = 0;
@@ -78,6 +90,9 @@ export function computeWasteStats(products: readonly Product[], urgentThreshold:
     const amounts = closedAmounts(product);
     eatenCents += amounts.eatenCents;
     lostCents += amounts.lostCents;
+    const rate = rateOf(product);
+    referenceCents += toCents(product.price) * rate;
+    if (priced && rate !== REFERENCE_SETTINGS.universal[product.category]) referenceAdapted = true;
     if (product.status === 'consumed') consumedCount += 1;
     else discardedCount += 1;
     if (isRescued(product, urgentThreshold)) {
@@ -97,7 +112,9 @@ export function computeWasteStats(products: readonly Product[], urgentThreshold:
     lostCents,
     trackedCents,
     wasteShare: trackedCents > 0 ? lostCents / trackedCents : null,
-    avoidedCents: avoidedVsAverage(trackedCents, lostCents),
+    avoidedCents: Math.round(referenceCents) - lostCents,
+    referenceShare: trackedCents > 0 ? referenceCents / trackedCents : null,
+    referenceAdapted,
     rescuedCount,
     rescuedCents,
     unpricedCount,
@@ -201,7 +218,7 @@ export function comparePeriods(
   now: Date = new Date(),
   urgentThreshold: number = DEFAULT_URGENT_THRESHOLD,
 ): PeriodComparison {
-  const current = computeWasteStats(filterClosedByPeriod(products, period, now), urgentThreshold);
+  const current = computeWasteStats(filterClosedByPeriod(products, period, now), urgentThreshold, products);
   if (period === 'all') return { current, previous: null };
   const days = PERIOD_DAYS[period];
   const end = now.getTime() - days * 86_400_000;
@@ -211,7 +228,7 @@ export function comparePeriods(
     const t = closedDate(p).getTime();
     return t >= start && t < end;
   });
-  return { current, previous: previousItems.length > 0 ? computeWasteStats(previousItems, urgentThreshold) : null };
+  return { current, previous: previousItems.length > 0 ? computeWasteStats(previousItems, urgentThreshold, products) : null };
 }
 
 /** Score anti-gaspi : part des produits consommés (0 à 100), null sans historique. */
@@ -260,4 +277,22 @@ export function monthlyAmounts(products: readonly Product[], months = 6, now: Da
     bucket.discardedCents += amounts.lostCents;
   }
   return buckets;
+}
+
+/** Au-delà de ce nombre de jours après la date, un produit encore « au frigo » est sans doute oublié. */
+export const FORGOTTEN_AFTER_DAYS = 7;
+
+/**
+ * Produits encore « au frigo » mais périmés depuis plus de `afterDays` jours : sans doute jetés sans être
+ * marqués. Le Bilan ne peut pas les compter (ni perdus, ni mangés) : on le signale plutôt que de deviner.
+ */
+export function forgottenProducts(
+  products: readonly Product[],
+  today: LocalDateString,
+  afterDays: number = FORGOTTEN_AFTER_DAYS,
+): Product[] {
+  return products.filter(
+    (product) =>
+      product.status === 'active' && isValidLocalDate(product.expiresAt) && daysBetween(product.expiresAt, today) > afterDays,
+  );
 }

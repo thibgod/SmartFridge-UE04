@@ -16,3 +16,11 @@ export function lotInputs(input: ProductInput, count: number): ProductInput[] {
   const lots = Math.max(1, Math.min(MAX_LOTS_PER_ADD, Math.floor(count)));
   return Array.from({ length: lots }, () => ({ ...input }));
 }
+
+/**
+ * Libellé du champ prix : avec plusieurs lots, chaque lot reçoit le prix saisi. Sans « par lot »,
+ * on taperait le prix du paquet et le Bilan le compterait autant de fois qu’il y a de lots.
+ */
+export function priceFieldLabel(lotCount: number | undefined): string {
+  return lotCount !== undefined && lotCount > 1 ? 'Prix par lot (€)' : 'Prix (€)';
+}

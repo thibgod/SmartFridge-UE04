@@ -1,0 +1,133 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1160' height='910' viewBox='0 0 1160 910'>
+<rect width='100%' height='100%' fill='#FFFFFF'/>
+<defs>
+  <marker id='open' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='12' markerHeight='12' orient='auto-start-reverse'>
+    <path d='M1,1 L11,6 L1,11' fill='none' stroke='#1B241F' stroke-width='1.6'/></marker>
+  <marker id='filled' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='11' markerHeight='11' orient='auto-start-reverse'>
+    <path d='M0,0 L12,6 L0,12 z' fill='#1B241F'/></marker>
+  <marker id='diamond' viewBox='0 0 24 14' refX='1' refY='7' markerWidth='24' markerHeight='14' orient='auto'>
+    <path d='M1,7 L12,1 L23,7 L12,13 z' fill='#1B241F'/></marker>
+  <marker id='wfarrow' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='10' markerHeight='10' orient='auto-start-reverse'>
+    <path d='M1,1 L11,6 L1,11' fill='none' stroke='#5C665F' stroke-width='1.6'/></marker>
+</defs>
+<text x='50' y='51.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' text-anchor='start' fill='#1B241F'>SmartFridge — wireframe tablette : accueil à l’horizontale</text>
+<text x='50' y='74.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#5C665F'>À partir de 1 000 points de large : deux colonnes (résumé et filtres à gauche, produits à droite).</text>
+<text x='50' y='100.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' text-anchor='start' fill='#1B241F'>9. Mon frigo sur tablette</text>
+<rect x='50' y='140' width='1060' height='680' rx='34' fill='#FFFFFF' stroke='#1B241F' stroke-width='2.4'/>
+<text x='84' y='165.8' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11' font-weight='bold' text-anchor='start' fill='#1B241F'>9:41</text>
+<rect x='1050' y='155' width='26' height='11' rx='3' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1'/>
+<text x='50' y='852.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#5C665F'>La colonne de gauche reste fixe pendant que la liste défile.</text>
+<text x='50' y='870.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#5C665F'>À la verticale, l’écran repasse en une colonne centrée (largeur de lecture limitée).</text>
+<text x='90' y='197.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='bold' text-anchor='start' fill='#5C665F'>JEUDI 3 DÉCEMBRE</text>
+<text x='90' y='226.4' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='24' font-weight='bold' text-anchor='start' fill='#1B241F'>Mon frigo</text>
+<text x='90' y='243.8' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='start' fill='#5C665F'>7 produits à consommer rapidement</text>
+<rect x='90' y='260' width='114' height='52' rx='10' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='102' y='283.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='start' fill='#1B241F'>0</text>
+<text x='102' y='301.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' font-weight='normal' text-anchor='start' fill='#5C665F'>Périmés</text>
+<rect x='212' y='260' width='114' height='52' rx='10' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='224' y='283.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='start' fill='#1B241F'>7</text>
+<text x='224' y='301.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' font-weight='normal' text-anchor='start' fill='#5C665F'>≤ 3 jours</text>
+<rect x='334' y='260' width='114' height='52' rx='10' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='346' y='283.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='start' fill='#1B241F'>7</text>
+<text x='346' y='301.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' font-weight='normal' text-anchor='start' fill='#5C665F'>Plus tard</text>
+<rect x='90' y='324' width='358' height='60' rx='12' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='98' y='332' width='44' height='44' rx='8' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M102,336 L138,372' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M138,336 L102,372' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='152' y='347.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='8.5' font-weight='bold' text-anchor='start' fill='#5C665F'>IDÉE POUR CE SOIR</text>
+<text x='152' y='364.4' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Gratin de restes</text>
+<rect x='152' y='370' width='200' height='7' rx='3.5' fill='#C9CEC9' stroke='none' stroke-width='0'/>
+<rect x='90' y='396' width='358' height='32' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='102' y='415.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='start' fill='#5C665F'>Rechercher un produit</text>
+<rect x='90' y='440' width='56.5' height='26' rx='13.0' fill='#3B4540' stroke='#3B4540' stroke-width='1.2'/>
+<text x='118.25' y='456.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11' font-weight='bold' text-anchor='middle' fill='#FFFFFF'>Tout 14</text>
+<rect x='152.5' y='440' width='56.5' height='26' rx='13.0' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='180.75' y='456.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#1B241F'>Frigo 9</text>
+<rect x='215.0' y='440' width='89.5' height='26' rx='13.0' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='259.75' y='456.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#1B241F'>Congélateur 1</text>
+<rect x='310.5' y='440' width='67.5' height='26' rx='13.0' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='344.25' y='456.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11' font-weight='normal' text-anchor='middle' fill='#1B241F'>Placard 4</text>
+<rect x='90' y='484' width='358' height='70' rx='12' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2' stroke-dasharray='5 4'/>
+<text x='269' y='522.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10.5' font-weight='normal' text-anchor='middle' fill='#5C665F'>Lieu affiché (Premium) · tri · regroupement</text>
+<path d='M480,180 L480,730' fill='none' stroke='#9AA19C' stroke-width='1' stroke-dasharray='7 5'/>
+<text x='510' y='199.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' font-weight='bold' text-anchor='start' fill='#5C665F'>À CONSOMMER VITE</text>
+<rect x='510' y='208' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='214' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,218 L544,240' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,218 L522,240' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='227.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Baguette tradition</text>
+<text x='558' y='241.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Placard · 1</text>
+<rect x='1022' y='220' width='40' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1042.0' y='232.2' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>Auj.</text>
+<rect x='510' y='258' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='264' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,268 L544,290' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,268 L522,290' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='277.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Yaourts nature</text>
+<text x='558' y='291.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Frigo · 4 · reste ½</text>
+<rect x='1022' y='270' width='40' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1042.0' y='282.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>Auj.</text>
+<rect x='510' y='308' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='314' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,318 L544,340' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,318 L522,340' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='327.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Courgettes</text>
+<text x='558' y='341.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Frigo · 3</text>
+<rect x='1010' y='320' width='52' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1036.0' y='332.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>Demain</text>
+<rect x='510' y='358' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='364' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,368 L544,390' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,368 L522,390' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='377.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Crème fraîche</text>
+<text x='558' y='391.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Frigo · 20 cl · entamé</text>
+<rect x='1010' y='370' width='52' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1036.0' y='382.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>Demain</text>
+<rect x='510' y='408' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='414' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,418 L544,440' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,418 L522,440' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='427.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Blancs de poulet</text>
+<text x='558' y='441.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Frigo · 2</text>
+<rect x='1028' y='420' width='34' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1045.0' y='432.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>2 j</text>
+<text x='510' y='479.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' font-weight='bold' text-anchor='start' fill='#5C665F'>PLUS TARD</text>
+<rect x='510' y='488' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='494' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,498 L544,520' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,498 L522,520' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='507.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Œufs</text>
+<text x='558' y='521.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Frigo · 6</text>
+<rect x='1028' y='500' width='34' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1045.0' y='512.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>9 j</text>
+<rect x='510' y='538' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='544' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,548 L544,570' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,548 L522,570' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='557.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Petits pois</text>
+<text x='558' y='571.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Congélateur · 1 sachet</text>
+<rect x='1010' y='550' width='52' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1036.0' y='562.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>4 mois</text>
+<rect x='510' y='588' width='560' height='44' rx='10' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<rect x='518' y='594' width='30' height='30' rx='6' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<path d='M522,598 L544,620' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<path d='M544,598 L522,620' fill='none' stroke='#C9CEC9' stroke-width='1'/>
+<text x='558' y='607.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='bold' text-anchor='start' fill='#1B241F'>Riz basmati</text>
+<text x='558' y='621.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9.5' font-weight='normal' text-anchor='start' fill='#5C665F'>Placard · 1 kg</text>
+<rect x='1010' y='600' width='52' height='18' rx='9' fill='#ECEEEB' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='1036.0' y='612.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>8 mois</text>
+<rect x='944' y='680' width='124' height='40' rx='20' fill='#3B4540' stroke='#3B4540' stroke-width='1.2'/>
+<text x='1006' y='704.4' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='bold' text-anchor='middle' fill='#FFFFFF'>+  Ajouter</text>
+<rect x='360.0' y='750' width='440' height='50' rx='25' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.4'/>
+<rect x='363.0' y='754' width='82.0' height='42' rx='21' fill='#ECEEEB' stroke='none' stroke-width='1.2'/>
+<circle cx='404.0' cy='768' r='7' fill='#3B4540' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='404.0' y='790.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='bold' text-anchor='middle' fill='#1B241F'>Mon frigo</text>
+<circle cx='492.0' cy='768' r='7' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='492.0' y='790.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='normal' text-anchor='middle' fill='#1B241F'>Courses</text>
+<circle cx='580.0' cy='768' r='7' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='580.0' y='790.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='normal' text-anchor='middle' fill='#1B241F'>Recettes</text>
+<circle cx='668.0' cy='768' r='7' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='668.0' y='790.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='normal' text-anchor='middle' fill='#1B241F'>Bilan</text>
+<circle cx='756.0' cy='768' r='7' fill='#FFFFFF' stroke='#9AA19C' stroke-width='1.2'/>
+<text x='756.0' y='790.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='9' font-weight='normal' text-anchor='middle' fill='#1B241F'>Conseils</text>
+</svg>

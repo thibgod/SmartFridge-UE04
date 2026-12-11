@@ -142,7 +142,8 @@ export function computeAchievements(
     saved: consumed.length,
     streak: streakDays ?? 0,
     cooked: history.length,
-    euros: computeWasteStats(products, urgentThreshold).avoidedCents / 100,
+    // Une économie négative (plus jeté que la référence) ne fait pas reculer un badge sous zéro.
+    euros: Math.max(0, computeWasteStats(products, urgentThreshold).avoidedCents / 100),
     co2: computeImpact(products, urgentThreshold).co2Kg,
   };
   const badges = BADGES.map(({ metric, ...spec }) => {

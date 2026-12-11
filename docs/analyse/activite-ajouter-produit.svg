@@ -10,20 +10,20 @@
 </defs>
 <rect x='15' y='30' width='1460' height='2200' rx='22' fill='#FFFFFF' stroke='#1B241F' stroke-width='2'/>
 <path d='M15,70 L360,70 L380,50 L380,30' fill='none' stroke='#1B241F' stroke-width='1.5'/>
-<text x='30' y='56.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' text-anchor='start' fill='#1B241F'>Ajouter un produit</text>
+<text x='30' y='56.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' text-anchor='start' fill='#1B241F'>Ajouter des produits au frigo</text>
 <rect x='30' y='90' width='470' height='2125' fill='#F6F4EE' stroke='#1B241F' stroke-width='1.4'/>
 <line x1='30' y1='130' x2='500' y2='130' stroke='#1B241F' stroke-width='1.4'/>
-<text x='265.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>Utilisateur</text>
+<text x='265.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>Consommateur</text>
 <rect x='500' y='90' width='530' height='2125' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.4'/>
 <line x1='500' y1='130' x2='1030' y2='130' stroke='#1B241F' stroke-width='1.4'/>
 <text x='765.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>SmartFridge</text>
 <rect x='1030' y='90' width='430' height='2125' fill='#F6F4EE' stroke='#1B241F' stroke-width='1.4'/>
 <line x1='1030' y1='130' x2='1460' y2='130' stroke='#1B241F' stroke-width='1.4'/>
-<text x='1245.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>Catalogue alimentaire</text>
+<text x='1245.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>Base de produits</text>
 <circle cx='250' cy='165' r='13' fill='#1B241F'/>
 <rect x='145.0' y='199.0' width='210' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <text x='250' y='221.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Demander l’ajout</text>
-<text x='250' y='238.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>d’un produit</text>
+<text x='250' y='238.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>de produits</text>
 <path d='M250,178 L250,199' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <rect x='655.0' y='199.0' width='210' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <text x='760' y='229.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Vérifier la limite gratuite</text>
@@ -42,14 +42,23 @@
 <path d='M250,373 L272,395 L250,417 L228,395 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <path d='M760,322 L760,345 L250,345 L250,373' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <text x='748' y='341.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[sinon]</text>
-<rect x='205.0' y='454.0' width='200' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
-<text x='305' y='484.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Scanner le code-barres</text>
-<path d='M272,395 L305,395 L305,454' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
-<text x='314' y='416.8' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#1B241F'>[code-barres sur</text>
-<text x='314' y='432.4' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#1B241F'>l’emballage]</text>
+<rect x='270.0' y='454.0' width='200' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='370' y='484.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Scanner un produit</text>
+<path d='M272,395 L370,395 L370,454' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='280' y='385.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#1B241F'>[scanner]</text>
+<rect x='35.0' y='442.0' width='170' height='64' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='120' y='470.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Photographier un</text>
+<text x='120' y='487.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>ticket de caisse</text>
+<path d='M187.0,490.0 L187.0,502.0 M180.0,502.0 L180.0,496.0 L194.0,496.0 L194.0,502.0' fill='none' stroke='#1B241F' stroke-width='1.6'/>
+<path d='M228,395 L120,395 L120,442' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='220' y='385.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[ticket]</text>
+<circle cx='120' cy='555' r='15' fill='#FFFFFF' stroke='#1B241F' stroke-width='2'/><circle cx='120' cy='555' r='9' fill='#1B241F'/>
+<text x='120' y='591.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='middle' fill='#5C665F' font-style='italic'>fin : produits</text>
+<text x='120' y='606.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='middle' fill='#5C665F' font-style='italic'>ajoutés</text>
+<path d='M120,506 L120,540' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <path d='M645.0,452.0 L851.0,452.0 L875.0,480 L851.0,508.0 L645.0,508.0 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <text x='750' y='484.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Envoyer le code-barres</text>
-<path d='M405,480 L645,480' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M470,480 L645,480' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <rect x='1140.0' y='534.0' width='200' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <text x='1240' y='556.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Rechercher la fiche</text>
 <text x='1240' y='573.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>du produit</text>
@@ -64,18 +73,18 @@
 <text x='925' y='813.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>le formulaire</text>
 <path d='M782,720 L925,720 L925,774' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <text x='790' y='710.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#1B241F'>[fiche trouvée]</text>
-<path d='M120,778 L142,800 L120,822 L98,800 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
-<path d='M228,395 L120,395 L120,778' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
-<text x='112' y='384.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[sinon]</text>
-<path d='M738,720 L300,720 L300,800 L142,800' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M250,778 L272,800 L250,822 L228,800 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M250,417 L250,778' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='242' y='644.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[à la main]</text>
+<path d='M738,720 L330,720 L330,800 L272,800' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <text x='730' y='710.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[sinon]</text>
-<rect x='45.0' y='859.0' width='190' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
-<text x='140' y='881.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Saisir le nom</text>
-<text x='140' y='898.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>du produit</text>
-<path d='M120,822 L120,859' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='155.0' y='859.0' width='190' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='250' y='881.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Saisir le nom</text>
+<text x='250' y='898.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>du produit</text>
+<path d='M250,822 L250,859' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <rect x='540.0' y='859.0' width='200' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <text x='640' y='889.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Deviner la catégorie</text>
-<path d='M235,885 L540,885' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M345,885 L540,885' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <path d='M760,943 L782,965 L760,987 L738,965 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <path d='M640,911 L640,965 L738,965' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
 <path d='M925,826 L925,965 L782,965' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>

@@ -13,12 +13,17 @@ au frigo, au congélateur et au placard, et l’application prévient avant la d
 | Diagramme de cas d’utilisation | [docs/analyse/cas-utilisation.png](docs/analyse/cas-utilisation.png) (aussi en PDF et SVG) |
 | Diagramme d’activité « Ajouter un produit » | [docs/analyse/activite-ajouter-produit.png](docs/analyse/activite-ajouter-produit.png) |
 | Diagramme d’activité « Envoyer les rappels de péremption » | [docs/analyse/activite-rappels.png](docs/analyse/activite-rappels.png) |
+| Diagramme d’activité « Photographier un ticket de caisse » | [docs/analyse/activite-ticket.png](docs/analyse/activite-ticket.png) |
+| Diagramme d’activité « Sortir un produit du frigo » | [docs/analyse/activite-sortir-produit.png](docs/analyse/activite-sortir-produit.png) |
+| Diagramme de classes (avec les tables de la base de données) | [docs/analyse/classes.png](docs/analyse/classes.png) |
+| Diagrammes de séquence | [scanner un produit](docs/analyse/sequence-scanner.png), [être alerté avant la péremption](docs/analyse/sequence-rappels.png), [sortir un produit](docs/analyse/sequence-sortir-produit.png) |
+| Wireframes téléphone et tablette | [téléphone 1](docs/analyse/wireframes-telephone-1.png), [téléphone 2](docs/analyse/wireframes-telephone-2.png), [tablette](docs/analyse/wireframes-tablette.png) |
 | Journal de bord de l’équipe | [docs/journal-de-bord.md](docs/journal-de-bord.md) |
 | Code de l’application | [src/](src/) (écrans dans `src/app/`, logique dans `src/features/` et `src/utils/`) |
 | Tests automatiques (Jest) | [src/__tests__/](src/__tests__/) |
 | Captures d’écran de l’application | [store/](store/) |
 
-Les diagrammes suivent les deux cours « UML · Cours pratique » (cas d’utilisation, diagramme d’activité).
+Les diagrammes suivent les cours « UML · Cours pratique » (cas d’utilisation, diagrammes d’activité, de classes et de séquence). Chaque diagramme existe aussi en PDF et en SVG.
 
 ## Lancer l’application (facultatif)
 

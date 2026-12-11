@@ -1,4 +1,4 @@
-import { allowedLots, lotInputs, MAX_LOTS_PER_ADD } from '@/features/products/lots';
+import { allowedLots, lotInputs, MAX_LOTS_PER_ADD, priceFieldLabel } from '@/features/products/lots';
 import type { ProductInput } from '@/types/product';
 
 const input: ProductInput = {
@@ -29,5 +29,13 @@ describe('plusieurs lots d’un coup', () => {
     expect(allowedLots(Number.POSITIVE_INFINITY)).toBe(MAX_LOTS_PER_ADD);
     expect(allowedLots(3)).toBe(3);
     expect(allowedLots(0)).toBe(1);
+  });
+
+  it('demande le prix d’un lot dès qu’il y en a plusieurs (chaque lot reçoit ce prix)', () => {
+    expect(lotInputs({ ...input, price: 2 }, 4).map((lot) => lot.price)).toEqual([2, 2, 2, 2]);
+    expect(priceFieldLabel(4)).toBe('Prix par lot (€)');
+    expect(priceFieldLabel(1)).toBe('Prix (€)');
+    // Fiche d’un produit existant (modification) : pas de lots.
+    expect(priceFieldLabel(undefined)).toBe('Prix (€)');
   });
 });

@@ -41,14 +41,15 @@ export function SavingsCard({ comparison, stats, urgentThreshold }: SavingsCardP
       <View style={styles.header}>
         <Ionicons name="people-outline" size={18} color={colors.primary} />
         <Text style={styles.title} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
-          Par rapport à un foyer moyen
+          {comparison.adapted ? 'Par rapport à votre référence' : 'Par rapport à un foyer moyen'}
         </Text>
       </View>
       <View style={styles.bars}>
         {bar('Vous', comparison.share, youColor)}
-        {bar('Foyer moyen', comparison.averageShare, colors.textMuted)}
+        {bar(comparison.adapted ? 'Référence' : 'Foyer moyen', comparison.averageShare, colors.textMuted)}
       </View>
       <Text style={styles.body}>{text.headline}</Text>
+      {text.balance ? <Text style={styles.rescuedText}>{text.balance}</Text> : null}
       {text.rescued ? (
         <View style={styles.rescued}>
           <Ionicons name="sparkles-outline" size={16} color={colors.success} />
@@ -57,7 +58,7 @@ export function SavingsCard({ comparison, stats, urgentThreshold }: SavingsCardP
       ) : null}
       <Text style={styles.note}>
         {
-          'Part jetée en valeur, sur les produits au prix connu. Moyenne\u00a0: environ 15\u00a0% des courses alimentaires (WRAP, ADEME).'
+          'Part jetée en valeur, sur les produits au prix connu. Point de départ\u00a0: environ 15\u00a0% des courses alimentaires jetées dans un foyer moyen (WRAP, ADEME), puis ajusté chaque trimestre selon vos progrès.'
         }
       </Text>
     </View>

@@ -281,7 +281,7 @@ npx jest places                  # un fichier (par nom)
 | [STORE.md](STORE.md) | Fiches App Store / Google Play, questionnaires de confidentialité |
 | [TESTFLIGHT.md](TESTFLIGHT.md) | Distribuer une bêta |
 | [PRIVACY.md](PRIVACY.md) | Politique de confidentialité (générée) |
-| [docs/analyse/](docs/analyse/justification.md) | Analyse UML (cours UE04, HELMo) : cas d’utilisation et diagrammes d’activité, avec leur justification ; redessinés par `python3 docs/analyse/generer_diagrammes.py` |
+| [docs/analyse/](docs/analyse/justification.md) | Analyse UML (cours UE04, HELMo) : cas d’utilisation, diagrammes d’activité, de séquence et de classes (avec les tables), et leur justification ; redessinés par `generer_diagrammes.py`, `generer_classes_sequence.py` et `generer_sortir_produit.py` |
 
 ---
 

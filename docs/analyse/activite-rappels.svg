@@ -10,13 +10,13 @@
 </defs>
 <rect x='15' y='30' width='1140' height='855' rx='22' fill='#FFFFFF' stroke='#1B241F' stroke-width='2'/>
 <path d='M15,70 L360,70 L380,50 L380,30' fill='none' stroke='#1B241F' stroke-width='1.5'/>
-<text x='30' y='56.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' text-anchor='start' fill='#1B241F'>Envoyer les rappels de péremption</text>
+<text x='30' y='56.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' text-anchor='start' fill='#1B241F'>Être alerté avant la péremption</text>
 <rect x='30' y='90' width='590' height='780' fill='#F6F4EE' stroke='#1B241F' stroke-width='1.4'/>
 <line x1='30' y1='130' x2='620' y2='130' stroke='#1B241F' stroke-width='1.4'/>
 <text x='325.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>SmartFridge</text>
 <rect x='620' y='90' width='520' height='780' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.4'/>
 <line x1='620' y1='130' x2='1140' y2='130' stroke='#1B241F' stroke-width='1.4'/>
-<text x='880.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>Utilisateur</text>
+<text x='880.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>Consommateur</text>
 <path d='M195,160 L225,160 L195,200 L225,200 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
 <text x='236' y='176.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>Quelques jours avant une date de</text>
 <text x='236' y='192.8' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>péremption, à l’heure choisie</text>

@@ -3,11 +3,14 @@ import type { Product } from '@/types/product';
 import { DEFAULT_URGENT_THRESHOLD } from '@/utils/expiry';
 import { computeImpact, formatKg } from '@/utils/impact';
 import { formatCents } from '@/utils/price';
+
+import { NOT_ENOUGH_DATA } from './savings';
 import {
   AVERAGE_WASTE_SHARE,
   antiWasteScore,
   closedAmounts,
   computeWasteStats,
+  hasEnoughSavingsData,
   monthlyAmounts,
   monthlyBreakdown,
   wasteByCategory,
@@ -35,7 +38,7 @@ export function buildReportHtml(
   const stats = computeWasteStats(products, urgentThreshold);
   const score = antiWasteScore(stats);
   const impact = computeImpact(products, urgentThreshold);
-  const average = Math.round(AVERAGE_WASTE_SHARE * 100);
+  const average = Math.round((stats.referenceShare ?? AVERAGE_WASTE_SHARE) * 100);
   const share = stats.wasteShare === null ? '—' : `${Math.round(stats.wasteShare * 100)}&nbsp;%`;
   const months = monthlyBreakdown(products, 6, now);
   const amounts = monthlyAmounts(products, 6, now);
@@ -122,7 +125,11 @@ export function buildReportHtml(
   <p class="sub">Au ${longDate(now)} · ${stats.consumedCount + stats.discardedCount} produits suivis jusqu’au bout</p>
 
   <div class="kpis">
-    <div class="kpi"><div class="label">Économisés</div><div class="value green">≈ ${formatCents(stats.avoidedCents)}</div><div class="note">vs un foyer moyen · ${share} jetés (moyenne ≈&nbsp;${average}&nbsp;%)</div></div>
+    <div class="kpi"><div class="label">Économisés</div>${
+      hasEnoughSavingsData(stats)
+        ? `<div class="value ${stats.avoidedCents < 0 ? 'red' : 'green'}">≈ ${formatCents(stats.avoidedCents)}</div>`
+        : `<div class="value">${NOT_ENOUGH_DATA}</div>`
+    }<div class="note">${stats.referenceAdapted ? 'vs votre référence' : 'vs un foyer moyen'} · ${share} jetés (${stats.referenceAdapted ? 'référence' : 'moyenne'} ≈&nbsp;${average}&nbsp;%)</div></div>
     <div class="kpi"><div class="label">Perdus</div><div class="value red">${formatCents(stats.lostCents)}</div><div class="note">${stats.discardedCount} jetés</div></div>
     <div class="kpi"><div class="label">Score anti-gaspi</div><div class="value">${score === null ? '—' : `${score}<span class="muted" style="font-size:10pt"> / 100</span>`}</div><div class="note">part consommée</div></div>
     <div class="kpi"><div class="label">Nourriture sauvée</div><div class="value">${formatKg(impact.savedKg)}</div><div class="note">de justesse · ≈ ${formatKg(impact.co2Kg)} de CO₂ évités</div></div>

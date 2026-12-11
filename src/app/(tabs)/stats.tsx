@@ -21,6 +21,7 @@ import { CATEGORIES } from '@/constants/catalog';
 import { WASTE_ADVICE } from '@/data/wasteAdvice';
 import { computeAchievements } from '@/features/achievements/achievements';
 import { useToast } from '@/features/feedback/ToastProvider';
+import { NOT_ENOUGH_DATA, NOT_ENOUGH_DATA_HINT, forgottenNotice } from '@/features/stats/savings';
 import { isStatsFeatureLocked } from '@/features/premium/limits';
 import { usePremium } from '@/features/premium/PremiumProvider';
 import { exportHistoryCsv, exportReportPdf } from '@/services/backup/files';
@@ -40,6 +41,8 @@ import {
   comparePeriods,
   compareToAverage,
   filterClosedByPeriod,
+  forgottenProducts,
+  hasEnoughSavingsData,
   monthlyAmounts,
   monthlyBreakdown,
   repeatedlyDiscarded,
@@ -106,6 +109,8 @@ export default function StatsScreen() {
     const categories = wasteByCategory(inPeriod);
     return {
       hasAnyHistory: products.some((p) => p.status !== 'active'),
+      // Périmés oubliés : invisibles dans les montants tant qu’ils ne sont pas marqués.
+      forgotten: forgottenNotice(forgottenProducts(products, today).length),
       current,
       previous,
       score: antiWasteScore(current),
@@ -185,11 +190,25 @@ export default function StatsScreen() {
               <View style={styles.grid}>
                 <KpiCard
                   label="Économisés"
-                  value={`≈ ${formatCents(current.avoidedCents)}`}
+                  value={hasEnoughSavingsData(current) ? `≈ ${formatCents(current.avoidedCents)}` : NOT_ENOUGH_DATA}
                   icon="wallet-outline"
-                  accent={{ fg: colors.success, bg: colors.successSoft }}
-                  delta={delta(current.avoidedCents, previous?.avoidedCents, formatCents, 'up')}
-                  caption="par rapport à un foyer moyen"
+                  accent={
+                    hasEnoughSavingsData(current) && current.avoidedCents < 0
+                      ? { fg: colors.danger, bg: colors.dangerSoft }
+                      : { fg: colors.success, bg: colors.successSoft }
+                  }
+                  delta={
+                    hasEnoughSavingsData(current) && previous && hasEnoughSavingsData(previous)
+                      ? delta(current.avoidedCents, previous.avoidedCents, formatCents, 'up')
+                      : null
+                  }
+                  caption={
+                    !hasEnoughSavingsData(current)
+                      ? NOT_ENOUGH_DATA_HINT
+                      : current.referenceAdapted
+                        ? 'par rapport à votre référence'
+                        : 'par rapport à un foyer moyen'
+                  }
                 />
                 <KpiCard
                   label="Perdus"
@@ -213,6 +232,8 @@ export default function StatsScreen() {
               <Text style={styles.periodEmptyText}>Aucun produit consommé ou jeté sur cette période.</Text>
             </View>
           )}
+
+          {data.forgotten ? <Text style={styles.note}>{data.forgotten}</Text> : null}
 
           {!isPremium ? <PremiumStatsTeaser onPress={() => showPaywall('stats')} /> : null}
 

@@ -8,6 +8,7 @@ import { SHELF_LIFE_DAYS } from '@/data/shelfLife';
 import { useExpiryDateScan } from '@/features/expiry/useExpiryDateScan';
 import { MAIN_PLACE } from '@/features/places/places';
 import { usePlaces } from '@/features/places/PlacesProvider';
+import { priceFieldLabel } from '@/features/products/lots';
 import { useProductPhoto } from '@/features/products/useProductPhoto';
 import { NAME_MAX_LENGTH, productToRepurchaseValues, type ProductFormController } from '@/features/products/useProductForm';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -292,7 +293,7 @@ export function ProductForm({
           </View>
           <View style={styles.flex}>
             <TextField
-              label="Prix (€)"
+              label={priceFieldLabel(lots?.value)}
               value={values.priceText}
               onChangeText={(text) => setField('priceText', text)}
               placeholder="2,50"

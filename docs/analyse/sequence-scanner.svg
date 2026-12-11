@@ -1,0 +1,78 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1100' height='1006' viewBox='0 0 1100 1006'>
+<rect width='100%' height='100%' fill='#FFFFFF'/>
+<defs>
+  <marker id='open' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='12' markerHeight='12' orient='auto-start-reverse'>
+    <path d='M1,1 L11,6 L1,11' fill='none' stroke='#1B241F' stroke-width='1.6'/></marker>
+  <marker id='filled' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='11' markerHeight='11' orient='auto-start-reverse'>
+    <path d='M0,0 L12,6 L0,12 z' fill='#1B241F'/></marker>
+  <marker id='triangle' viewBox='0 0 16 16' refX='15' refY='8' markerWidth='16' markerHeight='16' orient='auto-start-reverse'>
+    <path d='M1,1 L15,8 L1,15 z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.6'/></marker>
+</defs>
+<rect x='20' y='20' width='1060' height='966' fill='none' stroke='#1B241F' stroke-width='1.6'/>
+<path d='M20,20 L226.6,20 L226.6,40 L214.6,52 L20,52 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.6'/>
+<text x='32' y='41.2' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' text-anchor='start' fill='#1B241F'>sd Scanner un produit</text>
+<circle cx='150' cy='76' r='11' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M150,87 L150,114' fill='none' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M132,96 L168,96' fill='none' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M150,114 L136,134' fill='none' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M150,114 L164,134' fill='none' stroke='#1B241F' stroke-width='1.8'/>
+<text x='150' y='153.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14.5' font-weight='bold' text-anchor='middle' fill='#1B241F'>Consommateur</text>
+<path d='M150,160 L150,956' fill='none' stroke='#1B241F' stroke-width='1.2' stroke-dasharray='7 5'/>
+<rect x='425.0' y='78' width='190' height='72' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='520' y='119.2' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' text-anchor='middle' fill='#1B241F'>SmartFridge</text>
+<path d='M520,150 L520,956' fill='none' stroke='#1B241F' stroke-width='1.2' stroke-dasharray='7 5'/>
+<rect x='835.0' y='78' width='190' height='72' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='930' y='102.4' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='middle' fill='#5C665F'>«système»</text>
+<text x='930' y='129.1' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14.5' font-weight='bold' text-anchor='middle' fill='#1B241F'>Base de produits</text>
+<path d='M930,150 L930,956' fill='none' stroke='#1B241F' stroke-width='1.2' stroke-dasharray='7 5'/>
+<rect x='513' y='234' width='14' height='502' fill='#F6F4EE' stroke='#1B241F' stroke-width='1.4'/>
+<rect x='923' y='278' width='14' height='192' fill='#F6F4EE' stroke='#1B241F' stroke-width='1.4'/>
+<rect x='513' y='780' width='14' height='156' fill='#F6F4EE' stroke='#1B241F' stroke-width='1.4'/>
+<rect x='330' y='296' width='730' height='194' fill='none' stroke='#1B241F' stroke-width='1.4'/>
+<path d='M330,296 L379,296 L379,310 L370,319 L330,319 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.4'/>
+<text x='339' y='312.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='bold' text-anchor='start' fill='#1B241F'>alt</text>
+<rect x='385' y='298' width='117.5' height='20' fill='#FFFFFF'/>
+<text x='389' y='312.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>[fiche trouvée]</text>
+<path d='M330,412 L1060,412' fill='none' stroke='#1B241F' stroke-width='1.2' stroke-dasharray='7 5'/>
+<rect x='336' y='416' width='59.1' height='20' fill='#FFFFFF'/>
+<text x='340' y='430.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>[sinon]</text>
+<rect x='60' y='620' width='730' height='72' fill='none' stroke='#1B241F' stroke-width='1.4'/>
+<path d='M60,620 L109,620 L109,634 L100,643 L60,643 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.4'/>
+<text x='69' y='636.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='bold' text-anchor='start' fill='#1B241F'>opt</text>
+<rect x='115' y='622' width='168.6' height='20' fill='#FFFFFF'/>
+<text x='119' y='636.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>[produit déjà présent]</text>
+<path d='M150,234 L513,234' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<rect x='221.65' y='213' width='219.7' height='20' fill='#FFFFFF'/>
+<text x='331.5' y='227.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F'>Scanner le code-barres (code)</text>
+<path d='M527,278 L923,278' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<rect x='618.8' y='257' width='212.4' height='20' fill='#FFFFFF'/>
+<text x='725.0' y='271.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F'>Rechercher le produit (code)</text>
+<path d='M923,348 L527,348' fill='none' stroke='#1B241F' stroke-width='1.5' stroke-dasharray='7 5' marker-end='url(#open)'/>
+<rect x='585.95' y='327' width='278.09999999999997' height='20' fill='#FFFFFF'/>
+<text x='725.0' y='341.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F' font-style='italic'>fiche (nom, marque, catégorie, photo)</text>
+<path d='M527,382 L569,382 L569,402 L529,402' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<text x='579' y='396.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>Pré-remplir le formulaire</text>
+<path d='M930,470 L527,470' fill='none' stroke='#1B241F' stroke-width='1.5' stroke-dasharray='7 5' marker-end='url(#open)'/>
+<rect x='680.7' y='449' width='95.6' height='20' fill='#FFFFFF'/>
+<text x='728.5' y='463.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F' font-style='italic'>aucune fiche</text>
+<path d='M527,524 L569,524 L569,544 L529,544' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<text x='579' y='538.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>Suggérer une date de péremption</text>
+<path d='M527,580 L569,580 L569,600 L529,600' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<text x='579' y='594.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>Chercher le même produit dans ce lieu</text>
+<path d='M513,672 L150,672' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#open)'/>
+<rect x='258.15' y='651' width='146.7' height='20' fill='#FFFFFF'/>
+<text x='331.5' y='665.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F'>Signaler le doublon</text>
+<path d='M513,736 L150,736' fill='none' stroke='#1B241F' stroke-width='1.5' stroke-dasharray='7 5' marker-end='url(#open)'/>
+<rect x='250.85000000000002' y='715' width='161.29999999999998' height='20' fill='#FFFFFF'/>
+<text x='331.5' y='729.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F' font-style='italic'>formulaire pré-rempli</text>
+<path d='M150,780 L513,780' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<rect x='181.5' y='759' width='300.0' height='20' fill='#FFFFFF'/>
+<text x='331.5' y='773.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F'>Valider le produit (nom, date, quantité)</text>
+<path d='M527,814 L569,814 L569,834 L529,834' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<text x='579' y='828.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>Enregistrer le produit</text>
+<path d='M527,870 L569,870 L569,890 L529,890' fill='none' stroke='#1B241F' stroke-width='1.5' marker-end='url(#filled)'/>
+<text x='579' y='884.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='start' fill='#1B241F'>Programmer les rappels</text>
+<path d='M513,936 L150,936' fill='none' stroke='#1B241F' stroke-width='1.5' stroke-dasharray='7 5' marker-end='url(#open)'/>
+<rect x='276.4' y='915' width='110.2' height='20' fill='#FFFFFF'/>
+<text x='331.5' y='929.7' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='normal' text-anchor='middle' fill='#1B241F' font-style='italic'>produit ajouté</text>
+</svg>

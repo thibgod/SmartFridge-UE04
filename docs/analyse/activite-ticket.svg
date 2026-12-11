@@ -1,0 +1,103 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1130' height='1490' viewBox='0 0 1130 1490'>
+<rect width='100%' height='100%' fill='#FFFFFF'/>
+<defs>
+  <marker id='open' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='12' markerHeight='12' orient='auto-start-reverse'>
+    <path d='M1,1 L11,6 L1,11' fill='none' stroke='#1B241F' stroke-width='1.6'/></marker>
+  <marker id='filled' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='11' markerHeight='11' orient='auto-start-reverse'>
+    <path d='M0,0 L12,6 L0,12 z' fill='#1B241F'/></marker>
+  <marker id='triangle' viewBox='0 0 16 16' refX='15' refY='8' markerWidth='16' markerHeight='16' orient='auto-start-reverse'>
+    <path d='M1,1 L15,8 L1,15 z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.6'/></marker>
+</defs>
+<rect x='15' y='30' width='1090' height='1440' rx='22' fill='#FFFFFF' stroke='#1B241F' stroke-width='2'/>
+<path d='M15,70 L360,70 L380,50 L380,30' fill='none' stroke='#1B241F' stroke-width='1.5'/>
+<text x='30' y='56.0' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='17' font-weight='bold' text-anchor='start' fill='#1B241F'>Photographier un ticket de caisse</text>
+<rect x='30' y='90' width='490' height='1365' fill='#F6F4EE' stroke='#1B241F' stroke-width='1.4'/>
+<line x1='30' y1='130' x2='520' y2='130' stroke='#1B241F' stroke-width='1.4'/>
+<text x='275.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>Consommateur</text>
+<rect x='520' y='90' width='570' height='1365' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.4'/>
+<line x1='520' y1='130' x2='1090' y2='130' stroke='#1B241F' stroke-width='1.4'/>
+<text x='805.0' y='115.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='16' font-weight='bold' text-anchor='middle' fill='#1B241F'>SmartFridge</text>
+<circle cx='275' cy='165' r='13' fill='#1B241F'/>
+<rect x='175.0' y='199.0' width='200' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='275' y='221.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Choisir l’ajout</text>
+<text x='275' y='238.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>par ticket</text>
+<path d='M275,178 L275,199' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='720.0' y='199.0' width='220' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='221.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Compter les tickets</text>
+<text x='830' y='238.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>lus ce mois-ci</text>
+<path d='M375,225 L720,225' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M830,278 L852,300 L830,322 L808,300 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M830,251 L830,278' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='905.0' y='354.0' width='160' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='985' y='376.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Proposer l’offre</text>
+<text x='985' y='393.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Premium</text>
+<path d='M852,300 L985,300 L985,354' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='860' y='290.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#1B241F'>[quota gratuit épuisé]</text>
+<circle cx='985' cy='450' r='15' fill='#FFFFFF' stroke='#1B241F' stroke-width='2'/><circle cx='985' cy='450' r='9' fill='#1B241F'/>
+<text x='1009' y='446.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#5C665F' font-style='italic'>fin : quota</text>
+<text x='1009' y='461.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#5C665F' font-style='italic'>atteint</text>
+<path d='M985,406 L985,435' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M275,373 L297,395 L275,417 L253,395 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M830,322 L830,345 L275,345 L275,373' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='818' y='341.6' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[sinon]</text>
+<rect x='175.0' y='449.0' width='200' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='275' y='471.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Photographier</text>
+<text x='275' y='488.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>le ticket</text>
+<path d='M275,417 L275,449' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='725.0' y='449.0' width='210' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='471.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Lire le texte</text>
+<text x='830' y='488.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>du ticket</text>
+<path d='M375,475 L725,475' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='715.0' y='534.0' width='230' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='556.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Reconnaître les produits</text>
+<text x='830' y='573.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>et leurs prix</text>
+<path d='M830,501 L830,534' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M830,623 L852,645 L830,667 L808,645 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M830,586 L830,623' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='535.0' y='699.0' width='160' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='615' y='721.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Signaler l’échec</text>
+<text x='615' y='738.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>de lecture</text>
+<path d='M808,645 L615,645 L615,699' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='800' y='635.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[aucun produit reconnu]</text>
+<path d='M275,703 L297,725 L275,747 L253,725 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<path d='M535,725 L297,725' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M253,725 L70,725 L70,395 L253,395' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='245' y='704.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[reprendre une photo]</text>
+<circle cx='275' cy='805' r='15' fill='#FFFFFF' stroke='#1B241F' stroke-width='2'/><circle cx='275' cy='805' r='9' fill='#1B241F'/>
+<text x='299' y='801.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#5C665F' font-style='italic'>fin : rien</text>
+<text x='299' y='816.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#5C665F' font-style='italic'>d’ajouté</text>
+<path d='M275,747 L275,790' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='267' y='772.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='end' fill='#1B241F'>[sinon]</text>
+<rect x='720.0' y='704.0' width='220' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='726.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Suggérer les dates</text>
+<text x='830' y='743.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>de péremption</text>
+<path d='M830,667 L830,704' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<text x='840' y='689.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='start' fill='#1B241F'>[sinon]</text>
+<rect x='175.0' y='854.0' width='200' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='275' y='876.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Cocher les produits</text>
+<text x='275' y='893.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>à garder</text>
+<path d='M830,756 L830,880 L375,880' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='185.0' y='944.0' width='180' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='275' y='974.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Valider l’ajout</text>
+<path d='M275,906 L275,944' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='715.0' y='944.0' width='230' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='974.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Enregistrer les produits</text>
+<path d='M365,970 L715,970' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='745.0' y='1029.0' width='170' height='52' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='1050.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle' fill='#1B241F'>Produits</text>
+<text x='830' y='1071.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='13' font-weight='normal' text-anchor='middle' fill='#1B241F'>[au frigo]</text>
+<path d='M830,996 L830,1029' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='700.0' y='1119.0' width='260' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='1141.5' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Rayer les produits achetés</text>
+<text x='830' y='1158.3' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>de la liste de courses</text>
+<path d='M830,1081 L830,1119' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<rect x='715.0' y='1209.0' width='230' height='52' rx='18' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='830' y='1239.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Programmer les rappels</text>
+<path d='M830,1171 L830,1209' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<path d='M710.0,1294.0 L926.0,1294.0 L950.0,1320 L926.0,1346.0 L710.0,1346.0 Z' fill='#FFFFFF' stroke='#1B241F' stroke-width='1.8'/>
+<text x='820' y='1324.9' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='14' font-weight='normal' text-anchor='middle' fill='#1B241F'>Mettre à jour le widget</text>
+<path d='M830,1261 L830,1294' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+<circle cx='830' cy='1400' r='15' fill='#FFFFFF' stroke='#1B241F' stroke-width='2'/><circle cx='830' cy='1400' r='9' fill='#1B241F'/>
+<text x='854' y='1404.4' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='normal' text-anchor='start' fill='#5C665F' font-style='italic'>fin : produits ajoutés</text>
+<path d='M830,1346 L830,1385' fill='none' stroke='#1B241F' stroke-width='1.6' marker-end='url(#filled)'/>
+</svg>

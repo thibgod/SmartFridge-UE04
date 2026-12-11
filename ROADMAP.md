@@ -126,6 +126,19 @@ est mangé. « Perdu » (produits jetés, part mangée déduite) est juste et ne
 - ✅ Bilan : « Économisés » = estimation par rapport à un foyer moyen, carte « Par rapport à un foyer moyen » (deux
   barres, phrase, « dont X € sauvés de justesse ») ; PDF et graphique mensuel (« Mangés ») à jour ; badge « Belles
   économies » = 50 € économisés par rapport à un foyer moyen ; CSV inchangé (il ne contenait que les pertes)
+- ✅ Référence qui suit les progrès (`src/utils/reference.ts`) : économie d’un produit = prix × (r − part jetée),
+  négative si l’on jette plus que la référence ; r part de 15 % par catégorie, puis, chaque trimestre : stable → r ne
+  bouge pas, progrès d’au moins 2 points sur le trimestre d’avant → r baisse d’un quart du progrès, au-dessus de r →
+  r remonte de 10 % de l’écart (plancher 2 %, trimestre compté à partir de 50 €). Chaque trimestre garde son taux :
+  les économies passées ne changent plus. Textes « par rapport à votre référence » et phrase d’équilibre ;
+  sous 50 € d’achats suivis, « Économisés » affiche « Pas encore assez de données » (écran, phrase et PDF),
+  au-delà le vrai montant, négatif compris (en rouge)
+- ✅ Montants plus fiables : « X € de produits sauvés de justesse » (et non plus « Dont », ce montant pouvant
+  dépasser les économies) ; champ « Prix par lot » dès qu’on ajoute plusieurs lots (chaque lot reçoit le prix
+  saisi) ; le Bilan signale les produits périmés depuis plus d’une semaine encore « au frigo », que les montants ne
+  peuvent pas compter (`forgottenProducts`)
+- ⬜ Taux de départ par catégorie (aujourd’hui 15 % partout) : trouver une source fiable, belge si possible, et la
+  faire valider par l’équipe
 
 ### Suggestions de courses en quantités logiques
 
