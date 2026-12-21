@@ -24,8 +24,14 @@ const SOURCES: readonly Source[] = [
   },
   {
     icon: 'images-outline',
+    title: 'Photothèque intégrée (Openverse)',
+    text: 'Photos des aliments, recettes et conseils, incluses dans l’app : rawpixel, StockSnap et WordPress Photos (CC0), quelques-unes de Flickr (CC BY, CC BY-SA). Le crédit de chaque photo est indiqué ci-dessous et sur la photo en grand.',
+    url: 'https://openverse.org',
+  },
+  {
+    icon: 'globe-outline',
     title: 'Wikimedia Commons et Wikipédia',
-    text: 'Illustrations des aliments, recettes et conseils, sous licences libres. Le crédit de chaque photo est indiqué ci-dessous et sur la photo en grand.',
+    text: 'Illustrations des produits absents de la photothèque, sous licences libres, créditées sur la photo en grand.',
     url: 'https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia/fr',
   },
   {

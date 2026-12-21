@@ -16,11 +16,11 @@ frigo, son congélateur et son placard, l’app prévient avant la date de pére
 avec ce qui doit être consommé vite et montre un Bilan (argent économisé, score, impact CO₂).
 
 Fonctions : saisie manuelle, scan de code-barres (Open Food Facts), lecture d’un ticket de caisse et de la
-date sur l’emballage (sur le téléphone), photos, rappels locaux, liste de courses, 38 recettes avec mode
+date sur l’emballage (sur le téléphone), photos, rappels locaux, liste de courses, 45 recettes (et les siennes) avec mode
 cuisine, Bilan avec graphiques et badges, widgets iOS et Android, sauvegarde / restauration.
 
 **SmartFridge Premium** (abonnement) : voir [PREMIUM.md](PREMIUM.md). Limites gratuites : 30 produits,
-15 recettes sur 38, 3 tickets par mois, widget et Bilan détaillé réservés. Premium ajoute aussi plusieurs
+15 recettes sur 45, 3 tickets par mois, widget et Bilan détaillé réservés. Premium ajoute aussi plusieurs
 lieux (frigo du bureau…), la sauvegarde automatique, les couleurs et icônes d’app, l’export PDF / CSV.
 
 ### Règles produit non négociables
@@ -97,6 +97,12 @@ alternatives). Il faut une version de développement (`npx expo run:*` ou `eas b
    ```bash
    npx prettier --single-quote --print-width 130 --trailing-comma all --write <fichiers>
    ```
+
+### Sous Windows : installer l’app sur un iPhone
+
+L’app iOS **ne se compile pas** sous Windows, même avec xtool (React Native n’est pas pris en charge). On installe un
+`.ipa` compilé sur le Mac de l’équipe : suis [INSTALL-IPHONE-WINDOWS.md](INSTALL-IPHONE-WINDOWS.md). Ne demande et ne tape
+jamais le mot de passe Apple de la personne.
 
 ---
 
@@ -195,9 +201,9 @@ l’entourent : par exemple `PlacesProvider` peut lire les produits, pas l’inv
 
 ### Base de données
 
-- Schéma dans `src/storage/database.ts`, tableau `MIGRATIONS` (version actuelle : **v9**).
+- Schéma dans `src/storage/database.ts`, tableau `MIGRATIONS` (version actuelle : **v10**).
 - **Ne modifie jamais une migration existante.** Pour changer le schéma, **ajoute** une entrée à la fin
-  (v9…). Toute la base des utilisateurs en dépend.
+  (v11…). Toute la base des utilisateurs en dépend.
 - Lecture / écriture uniquement via `src/repositories/`.
 - Si tu ajoutes une donnée, pense à la **sauvegarde** : `services/backup/format.ts` (incrémente
   `BACKUP_VERSION`, garde la lecture des anciennes versions, ajoute un test dans `backup.test.ts`).
@@ -241,7 +247,8 @@ npx jest places                  # un fichier (par nom)
 - `ios/`, `android/` : générés par `npx expo prebuild` (non versionnés). Toute configuration native
   passe par `app.json` ou un plugin de `plugins/`.
 - `PRIVACY.md` : généré depuis `src/data/privacy.ts`.
-- `src/data/imageCredits.ts` : généré par `node scripts/fetch-image-credits.mjs`.
+- `src/data/photoLibrary.ts` : généré par `node scripts/build-photo-library.mjs` (photos dans `assets/photos/`,
+  crédits dans `assets/photos/sources.json`).
 - `assets/app-icons/` : générés par `swift scripts/make-alt-icons.swift` (Mac).
 - `package-lock.json` : seulement via `npm` / `npx expo install`, jamais à la main.
 - `expo-env.d.ts`, `.expo/` : générés.
@@ -280,6 +287,8 @@ npx jest places                  # un fichier (par nom)
 | [FAMILLE.md](FAMILLE.md) | Frigo partagé en famille : état de la préparation et étapes restantes |
 | [STORE.md](STORE.md) | Fiches App Store / Google Play, questionnaires de confidentialité |
 | [TESTFLIGHT.md](TESTFLIGHT.md) | Distribuer une bêta |
+| [INSTALL-IPHONE.md](INSTALL-IPHONE.md) | Installer l’app sur son iPhone depuis un Mac (câble, compte gratuit) |
+| [INSTALL-IPHONE-WINDOWS.md](INSTALL-IPHONE-WINDOWS.md) | Installer l’app sur son iPhone depuis Windows avec xtool, avec les consignes pour l’IA |
 | [PRIVACY.md](PRIVACY.md) | Politique de confidentialité (générée) |
 | [docs/analyse/](docs/analyse/justification.md) | Analyse UML (cours UE04, HELMo) : cas d’utilisation, diagrammes d’activité, de séquence et de classes (avec les tables), et leur justification ; redessinés par `generer_diagrammes.py`, `generer_classes_sequence.py` et `generer_sortir_produit.py` |
 

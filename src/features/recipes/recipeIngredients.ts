@@ -1,3 +1,4 @@
+import { SUBSTITUTIONS } from '@/data/substitutions';
 import type { Recipe, RecipeIngredient } from '@/types/content';
 import type { Product } from '@/types/product';
 import { headMatches, keywordTokens, parseFoodName } from '@/utils/foodName';
@@ -6,15 +7,16 @@ import { normalizeText } from '@/utils/text';
 /** Mots-clés d’un ingrédient : la liste `match`, sinon son nom. */
 const ingredientKeywords = (ingredient: RecipeIngredient): string[] => ingredient.match ?? [ingredient.name];
 
-const KEYWORDS = new Map<string, string[][]>();
+// Clé = l’objet recette : une recette perso modifiée est un nouvel objet, son cache repart de zéro.
+const KEYWORDS = new WeakMap<Recipe, string[][]>();
 
 /** Mots-clés (normalisés, mis en cache) qui relient une recette aux produits du frigo. */
 export function recipeKeywords(recipe: Recipe): string[][] {
-  let cached = KEYWORDS.get(recipe.id);
+  let cached = KEYWORDS.get(recipe);
   if (!cached) {
     const all = new Set([...recipe.ingredients.flatMap(ingredientKeywords), ...(recipe.keywords ?? [])].map(normalizeText));
     cached = [...all].map(keywordTokens).filter((tokens) => tokens.length > 0);
-    KEYWORDS.set(recipe.id, cached);
+    KEYWORDS.set(recipe, cached);
   }
   return cached;
 }
@@ -103,7 +105,106 @@ export function recipeMatchesQuery(recipe: Recipe, query: string): boolean {
   const needle = normalizeText(query);
   if (!needle) return true;
   const haystack = normalizeText(
-    [recipe.title, recipe.description, ...recipe.ingredients.flatMap((i) => [i.name, i.note ?? '', ...(i.match ?? [])])].join(' '),
+    [recipe.title, recipe.description, ...recipe.ingredients.flatMap((i) => [i.name, i.note ?? '', ...(i.match ?? [])])].join(
+      ' ',
+    ),
   );
   return needle.split(' ').every((word) => haystack.includes(word));
+}
+
+/** Mots trop vagues pour relier un ingrédient à une étape (« légumes cuits ou crus »). */
+const STEP_STOPWORDS = new Set([
+  'ou',
+  'et',
+  'de',
+  'du',
+  'des',
+  'la',
+  'le',
+  'les',
+  'un',
+  'une',
+  'au',
+  'aux',
+  'en',
+  'a',
+  'd',
+  'l',
+  'cuit',
+  'cuits',
+  'cuite',
+  'cuites',
+  'cru',
+  'crus',
+  'frais',
+  'fraiche',
+  'rape',
+  'rapee',
+  'sec',
+  'secs',
+  'seche',
+  'petit',
+  'petits',
+  'gros',
+  'grosse',
+  'reste',
+  'restes',
+  'veille',
+  'bien',
+  'mur',
+  'murs',
+  'mure',
+  'mures',
+]);
+
+const words = (text: string) =>
+  normalizeText(text)
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean);
+
+/** « tomates » → « tomate », « choux » → « chou » : comparaison au singulier. */
+const singular = (word: string) => (word.length > 3 && /[sx]$/.test(word) ? word.slice(0, -1) : word);
+
+/**
+ * Ingrédients cités dans une étape, pour afficher leur quantité sous l’étape en mode cuisine
+ * (« Parsemez de fromage » → « 80 g de fromage râpé »). Un ingrédient correspond si l’un de ses
+ * mots significatifs ou de ses produits (`match`) apparaît dans l’étape.
+ */
+export function ingredientsForStep(recipe: Recipe, step: string): RecipeIngredient[] {
+  const stepWords = words(step).map(singular);
+  const stepText = ` ${stepWords.join(' ')} `;
+  return recipe.ingredients.filter((ingredient) => {
+    const candidates = [...words(ingredient.name), ...words(ingredient.one ?? '')]
+      .filter((word) => word.length > 2 && !STEP_STOPWORDS.has(word))
+      .map((word) => [singular(word)]);
+    const phrases = (ingredient.match ?? []).map((m) => words(m).map(singular)).filter((p) => p.length > 0);
+    return [...candidates, ...phrases].some((phrase) => stepText.includes(` ${phrase.join(' ')} `));
+  });
+}
+
+export interface IngredientSubstitute {
+  name: string;
+  note?: string;
+  /** Produit du frigo qui convient déjà, s’il y en a un. */
+  product?: Product;
+}
+
+/**
+ * Remplacements possibles d’un ingrédient manquant, ceux qu’on a dans le frigo d’abord :
+ * « Pas de crème ? Yaourt nature (vous en avez) ».
+ */
+export function substitutesFor(ingredient: RecipeIngredient, freshProducts: readonly Product[]): IngredientSubstitute[] {
+  const names = [ingredient.name, ingredient.one ?? '', ...(ingredient.match ?? [])].map(normalizeText).filter(Boolean);
+  const entry = SUBSTITUTIONS.find((sub) =>
+    sub.keys.some((key) => names.some((name) => name === key || name.startsWith(`${key} `))),
+  );
+  if (!entry) return [];
+  return entry.options
+    .map((option) => {
+      const product = matchIngredient({ name: option.name, match: option.match }, freshProducts);
+      return { name: option.name, ...(option.note ? { note: option.note } : {}), ...(product ? { product } : {}) };
+    })
+    .sort((a, b) => Number(!!b.product) - Number(!!a.product));
 }

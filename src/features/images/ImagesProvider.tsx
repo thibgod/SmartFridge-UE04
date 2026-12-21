@@ -3,7 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { createImageCacheRepository } from '@/repositories/imageCacheRepository';
-import { commonsThumbUrl, findCatalogImage, imageCacheKey, searchWikipediaImage } from '@/services/images/foodImages';
+import type { PhotoKey } from '@/data/photoLibrary';
+import { findCatalogImage, libraryPhotoUri, imageCacheKey, searchWikipediaImage } from '@/services/images/foodImages';
 
 interface ImagesContextValue {
   enabled: boolean;
@@ -69,11 +70,12 @@ export function useImages(): ImagesContextValue {
 
 /**
  * Image d’un produit : photo Open Food Facts si présente, sinon illustration automatique
- * (catalogue vérifié puis Wikipédia). null → l’appelant affiche l’icône de catégorie.
+ * (photothèque intégrée puis Wikipédia). null → l’appelant affiche l’icône de catégorie.
  */
-export function useFoodImage(name: string, explicitUri?: string, width = 480): string | null {
+export function useFoodImage(name: string, explicitUri?: string): string | null {
   const { enabled, peek, resolve } = useImages();
-  const catalog = enabled && !explicitUri ? findCatalogImage(name, width) : null;
+  // Les photos embarquées ne coûtent aucune requête : affichées même sans illustrations automatiques.
+  const catalog = !explicitUri ? findCatalogImage(name) : null;
   const needsLookup = enabled && !explicitUri && !catalog && name.trim().length >= 3;
   const key = needsLookup ? imageCacheKey(name) : '';
   const [found, setFound] = useState<{ key: string; url: string | null } | null>(null);
@@ -97,8 +99,7 @@ export function useFoodImage(name: string, explicitUri?: string, width = 480): s
   return found?.key === key ? found.url : null;
 }
 
-/** Illustration fixe (recettes, conseils), désactivée avec les images automatiques. */
-export function useCatalogImage(file: string | undefined, width = 640): string | null {
-  const { enabled } = useImages();
-  return enabled && file ? commonsThumbUrl(file, width) : null;
+/** Photo embarquée d’une recette ou d’un conseil (aucune requête : toujours affichée). */
+export function useCatalogImage(key: PhotoKey | undefined): string | null {
+  return key ? libraryPhotoUri(key) : null;
 }

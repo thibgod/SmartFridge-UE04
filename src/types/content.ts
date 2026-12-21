@@ -43,6 +43,8 @@ export interface Recipe {
   categories: ProductCategory[];
   /** Mots-clés supplémentaires (sans accents) en plus des ingrédients, pour reconnaître les produits. */
   keywords?: string[];
+  /** Recette créée par l’utilisateur (« Mes recettes ») ; absent pour les recettes intégrées. */
+  custom?: boolean;
 }
 
 export interface TipSection {

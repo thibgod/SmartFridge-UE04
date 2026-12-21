@@ -1,10 +1,10 @@
 # Journal de bord de l'équipe – SmartFridge
 
-11 décembre 2026 · Groupe 1A3-3
+21 décembre 2026 · Groupe 1A3-3
 
 ## Avant de commencer
 
-SmartFridge, c'est notre idée d'appli anti-gaspillage : on note ce qu'on a au frigo, et l'appli nous prévient avant que ça périme. Nous l'avons lancée le 14 octobre, et ce journal raconte comment elle a grandi, étape par étape, jusqu'au 11 décembre.
+SmartFridge, c'est notre idée d'appli anti-gaspillage : on note ce qu'on a au frigo, et l'appli nous prévient avant que ça périme. Nous l'avons lancée le 14 octobre, et ce journal raconte comment elle a grandi, étape par étape, jusqu'au 21 décembre.
 
 On est le groupe 1A3-3 en Analyse informatique (UE04).
 
@@ -58,6 +58,13 @@ L'appli est faite avec Expo (React Native), en TypeScript. Elle tourne sur iPhon
 - **9 déc.** Diagramme de classes, avec les tables de la base de données, et diagrammes de séquence, d'après les nouveaux cours pratiques. Wireframes de l'appli sur téléphone et sur tablette. Le diagramme du ticket de caisse précise que l'appli reconnaît aussi les prix. Dans le Bilan, les économies sont comparées à une référence par catégorie qui suit les progrès du foyer, et une perte s'affiche maintenant en négatif au lieu d'être cachée. Trois vidéos de présentation pour TikTok : une mini-série où les aliments du frigo, dessinés comme la mascotte de l'appli, sont sauvés par SmartFridge. Chaque épisode se termine par « Soutenez-nous pour lancer l'app ».
 - **11 déc.** Diagramme d'activité et diagramme de séquence « Sortir un produit du frigo ». Montants du Bilan plus fiables : un prix par lot quand on ajoute plusieurs lots, et les produits périmés oubliés au frigo sont signalés. Quatrième rendu au professeur.
 
+## Du 11 au 21 décembre : recettes personnelles et mascotte en 3D
+
+- **11 déc.** Après le rendu, chaque aliment a maintenant sa propre photo, rangée dans l'appli au lieu d'être cherchée sur Internet. Côté recettes, on peut écrire les siennes, les noter sur cinq, y ajouter un mémo et remplacer un ingrédient qui manque ; le mode cuisine est revu et il y a sept nouvelles recettes, soit 45 au total.
+- **15 déc.** Un guide pour installer l'appli sur un iPhone depuis un ordinateur Windows, puisqu'une partie du groupe n'a pas de Mac. Il n'a pas encore été essayé sur un vrai PC.
+- **16 déc.** Les diagrammes sont gardés en PNG et en PDF seulement. Le diagramme de classes est remis à jour avec l'appli : il manquait les recettes personnelles, les avis et les étapes de préparation. La mascotte frigo passe en 3D : les huit expressions ont été créées avec ChatGPT, puis recalées pour que seul le visage change d'une image à l'autre.
+- **21 déc.** Cinquième rendu au professeur.
+
 ## Ce que nous retenons
 
 | Erreur trouvée | Leçon |
@@ -70,6 +77,8 @@ L'appli est faite avec Expo (React Native), en TypeScript. Elle tourne sur iPhon
 | Wi-Fi qui isole les appareils : mise à jour sans câble impossible | Garder un câble USB pour installer l'appli sur les téléphones |
 | Diagramme de classes fait deux fois, en parallèle | Annoncer qui fait quoi avant de commencer |
 | Premières vidéos trop rapides, texte caché par les images | Regarder la vidéo en entier sur un téléphone avant de publier |
+| Diagramme de classes en retard sur l'appli | Revoir les diagrammes après chaque nouveauté |
+| Images de la mascotte décalées les unes par rapport aux autres | Comparer les images superposées avant de les intégrer |
 
 Il reste à faire :
 
@@ -79,3 +88,5 @@ Il reste à faire :
 - [ ] Mettre la politique de confidentialité en ligne
 - [ ] Publier les vidéos de présentation sur TikTok
 - [ ] Réinstaller l'appli tous les 7 jours tant qu'on reste en compte gratuit
+- [ ] Essayer le guide d'installation depuis Windows sur un vrai PC
+- [ ] Vérifier la mascotte 3D sur Android et sur iPad

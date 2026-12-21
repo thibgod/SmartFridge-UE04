@@ -21,7 +21,7 @@ export function useDataActions() {
   const { products, restoreProducts, clearHistory, clearAll } = useProducts();
   const { settings, updateSettings } = useSettings();
   const { items: shoppingItems, restoreItems, clearAll: clearShopping } = useShopping();
-  const { favorites, history, mealPlan, restoreLog, clearLog } = useRecipeLog();
+  const { favorites, history, mealPlan, customRecipes, notes, restoreLog, clearLog } = useRecipeLog();
   const { places, restorePlaces, clearPlaces } = usePlaces();
   const { showToast } = useToast();
   const [busy, setBusy] = useState<'export' | 'import' | null>(null);
@@ -35,13 +35,15 @@ export function useDataActions() {
         recipeHistory: history,
         places,
         mealPlan,
+        customRecipes,
+        recipeNotes: [...notes.values()],
       });
     } catch (error) {
       showToast({ tone: 'error', message: errorMessage(error, 'L’export a échoué. Réessayez.') });
     } finally {
       setBusy(null);
     }
-  }, [products, settings, shoppingItems, favorites, history, places, mealPlan, showToast]);
+  }, [products, settings, shoppingItems, favorites, history, places, mealPlan, customRecipes, notes, showToast]);
 
   const applyBackup = useCallback(
     async (backup: ParsedBackup, mode: 'replace' | 'merge') => {
@@ -51,8 +53,21 @@ export function useDataActions() {
         const count = await restoreProducts(backup.products, mode);
         // Une ancienne sauvegarde sans liste de courses ne vide pas la liste actuelle.
         if (backup.shoppingItems.length > 0) await restoreItems(backup.shoppingItems, mode);
-        if (backup.recipeFavorites.length + backup.recipeHistory.length + backup.mealPlan.length > 0) {
-          await restoreLog(backup.recipeFavorites, backup.recipeHistory, mode, backup.mealPlan);
+        const recipeData =
+          backup.recipeFavorites.length +
+          backup.recipeHistory.length +
+          backup.mealPlan.length +
+          backup.customRecipes.length +
+          backup.recipeNotes.length;
+        if (recipeData > 0) {
+          await restoreLog(
+            backup.recipeFavorites,
+            backup.recipeHistory,
+            mode,
+            backup.mealPlan,
+            backup.customRecipes,
+            backup.recipeNotes,
+          );
         }
         if (mode === 'replace' && backup.settings) await updateSettings(backup.settings);
         haptics.success();

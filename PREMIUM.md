@@ -22,7 +22,7 @@ Mise à jour du 24 novembre 2026 : les médailles (badges) du Bilan passent dans
 | Fonction | Gratuit | Premium |
 | --- | --- | --- |
 | Produits au frigo en même temps | 30 | Illimité |
-| Recettes | 15 sur 38 (les autres visibles avec un cadenas) | Toutes |
+| Recettes | 15 sur 45 intégrées (les autres visibles avec un cadenas) ; vos propres recettes sont illimitées | Toutes |
 | Lecture du ticket de caisse | 3 tickets par mois | Illimité |
 | Widget d’écran d’accueil | — | Oui |
 | Bilan | Économisé / perdu sur 30 jours, médailles (badges) | Score, impact CO₂, graphiques, périodes 6 mois / tout, export |

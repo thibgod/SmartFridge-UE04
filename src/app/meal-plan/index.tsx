@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Button } from '@/components/ui/Button';
 import { RecipeImage } from '@/components/recipes/RecipeImage';
-import { RECIPES } from '@/data/recipes';
 import { useToast } from '@/features/feedback/ToastProvider';
 import { canPlanOn, planDayLabel, planDays, planShopping, PLAN_SERVINGS, upcomingMeals } from '@/features/recipes/mealPlan';
 import { useRecipeLog } from '@/features/recipes/RecipeLogProvider';
@@ -21,8 +20,6 @@ import { parseLocalDate } from '@/utils/date';
 import { haptics } from '@/utils/haptics';
 import { pluralize } from '@/utils/text';
 
-const RECIPES_BY_ID = new Map(RECIPES.map((recipe) => [recipe.id, recipe]));
-
 /** Ma semaine : les repas prévus jour par jour, et les courses qui vont avec. */
 export default function MealPlanScreen() {
   const { colors } = useTheme();
@@ -30,7 +27,8 @@ export default function MealPlanScreen() {
   const insets = useSafeAreaInsets();
   const { gutter } = useLayout();
   const today = useToday();
-  const { mealPlan, setMealServings, removeMeals } = useRecipeLog();
+  const { mealPlan, setMealServings, removeMeals, allRecipes } = useRecipeLog();
+  const recipesById = useMemo(() => new Map(allRecipes.map((recipe) => [recipe.id, recipe])), [allRecipes]);
   const { products } = useProducts();
   const { items, addItems } = useShopping();
   const { showToast } = useToast();
@@ -39,8 +37,8 @@ export default function MealPlanScreen() {
   const days = useMemo(() => planDays(today), [today]);
   const meals = useMemo(() => upcomingMeals(mealPlan, today), [mealPlan, today]);
   const shopping = useMemo(
-    () => planShopping(meals, RECIPES_BY_ID, products, items, parseLocalDate(today)),
-    [meals, products, items, today],
+    () => planShopping(meals, recipesById, products, items, parseLocalDate(today)),
+    [meals, recipesById, products, items, today],
   );
 
   const fail = () => showToast({ tone: 'error', message: 'L’enregistrement a échoué. Réessayez.' });
@@ -112,7 +110,7 @@ export default function MealPlanScreen() {
             </Text>
             <View style={styles.card}>
               {dayMeals.map((meal, index) => {
-                const recipe = RECIPES_BY_ID.get(meal.recipeId);
+                const recipe = recipesById.get(meal.recipeId);
                 if (!recipe) return null;
                 return (
                   <View key={meal.id} style={[styles.meal, index > 0 && styles.border]}>

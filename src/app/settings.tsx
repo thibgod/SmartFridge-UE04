@@ -185,7 +185,7 @@ export default function SettingsScreen() {
         <SettingsDivider />
         <SettingsSwitch
           label="Illustrations automatiques"
-          description="Photos sous licence libre (Wikimedia), créditées dans « Crédits et licences ». Seul le nom du produit est envoyé."
+          description="Pour un produit absent de la photothèque intégrée, cherche une photo libre sur Wikipédia. Seul le nom du produit est envoyé."
           value={settings.autoImages}
           onValueChange={(value) => update({ autoImages: value })}
         />

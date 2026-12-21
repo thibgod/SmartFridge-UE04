@@ -49,3 +49,6 @@ yarn-error.*
 
 # réglages personnels de Claude Code
 .claude/settings.local.json
+
+# Diagrammes : SVG recréés par docs/analyse/generer_*.py (on versionne les PNG et PDF)
+docs/analyse/*.svg

@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
@@ -13,7 +14,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import { useGlassTabBarTop } from '@/components/glass';
 import { SpeechBubble, type BubbleAction } from '@/components/mascot/SpeechBubble';
@@ -240,41 +241,20 @@ function Legs() {
   );
 }
 
-/** Le frigo à deux portes, avec la feuille du logo sur la tête. */
-function FridgeBody({ face }: { face: MascotFace }) {
-  return (
-    <>
-      {/* Feuille sur la tête */}
-      <Path
-        d="M60 26 C52 22 46 14 50 8 C54 10 55 4 60 4 C64 2 68 8 72 6 C76 10 74 16 78 18 C74 24 66 26 60 26 Z"
-        fill={colors.success}
-        stroke={OUTLINE}
-        strokeWidth={STROKE}
-        strokeLinejoin="round"
-      />
-      <Path d="M60 25 Q63 15 70 9" stroke={colors.successSoft} strokeWidth={1.6} strokeLinecap="round" fill="none" />
-      <Legs />
-      {/* Flanc (relief) */}
-      <Rect x={34} y={26} width={64} height={118} rx={13} fill={colors.infoSoft} stroke={OUTLINE} strokeWidth={STROKE} />
-      {/* Façade */}
-      <Rect x={26} y={24} width={64} height={120} rx={13} fill={colors.surface} stroke={OUTLINE} strokeWidth={STROKE} />
-      {/* Reflet */}
-      <Path d="M32 40 Q32 30 40 29" stroke={colors.infoSoft} strokeWidth={3} strokeLinecap="round" fill="none" />
-      {/* Séparation des portes */}
-      <Path d="M27 88 H89" stroke={OUTLINE} strokeWidth={STROKE} />
-      {/* Poignées */}
-      <Rect x={34} y={77} width={22} height={6} rx={3} fill={colors.infoSoft} stroke={OUTLINE} strokeWidth={2} />
-      <Rect x={34} y={98} width={22} height={6} rx={3} fill={colors.infoSoft} stroke={OUTLINE} strokeWidth={2} />
-      {/* Afficheur de température */}
-      <Rect x={64} y={76} width={20} height={8} rx={2} fill={colors.text} />
-      {/* Visage légèrement décalé : la tête est tournée, le regard part vers la droite. */}
-      <G transform="translate(-5 0)">
-        <Face face={face} />
-      </G>
-      <Arms />
-    </>
-  );
-}
+/**
+ * Le frigo, en images 3D : une par expression, toutes cadrées au même gabarit que les dessins (3:4) et
+ * recalées au pixel près, pour que seul le visage change d’une image à l’autre.
+ */
+const FRIDGE_FACES: Record<MascotFace, number> = {
+  normal: require('../../assets/mascot/normal.webp'),
+  happy: require('../../assets/mascot/happy.webp'),
+  angry: require('../../assets/mascot/angry.webp'),
+  shocked: require('../../assets/mascot/shocked.webp'),
+  love: require('../../assets/mascot/love.webp'),
+  wink: require('../../assets/mascot/wink.webp'),
+  sleepy: require('../../assets/mascot/sleepy.webp'),
+  worried: require('../../assets/mascot/worried.webp'),
+};
 
 /** Un bocal de confiture maison : couvercle à carreaux, verre bleuté, confiture et étiquette. */
 function JarBody({ face }: { face: MascotFace }) {
@@ -343,28 +323,34 @@ function CartonBody({ face }: { face: MascotFace }) {
 
 /**
  * Mascotte SmartFridge (le frigo par défaut, ou un autre personnage choisi dans les Réglages). Tous
- * partagent le même gabarit, le même visage et les mêmes bras : expressions et animations communes.
+ * partagent le même gabarit, les mêmes expressions et les mêmes animations ; le frigo est en images 3D,
+ * les autres sont dessinés.
  */
 export function FridgeMascot({ size = 120, face = 'normal', kind = 'fridge' }: FridgeMascotProps) {
+  const height = (size * VIEW_H) / VIEW_W;
+  if (kind === 'fridge') {
+    return <Image source={FRIDGE_FACES[face]} style={{ width: size, height }} contentFit="contain" cachePolicy="memory" />;
+  }
   return (
-    <Svg width={size} height={(size * VIEW_H) / VIEW_W} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}>
+    <Svg width={size} height={height} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}>
       {/* Dessin retourné : la mascotte se tourne vers la droite, vers sa bulle et la liste. */}
       <G transform={`translate(${VIEW_W} 0) scale(-1 1)`}>
-        {kind === 'jar' ? <JarBody face={face} /> : kind === 'carton' ? <CartonBody face={face} /> : <FridgeBody face={face} />}
+        {kind === 'jar' ? <JarBody face={face} /> : <CartonBody face={face} />}
       </G>
-      {/* Hors du miroir, pour rester lisible. */}
-      {kind === 'fridge' ? (
-        <SvgText x={VIEW_W - 74} y={82} fontSize={5.5} fontWeight="700" fill={colors.infoSoft} textAnchor="middle">
-          3°
-        </SvgText>
-      ) : null}
     </Svg>
   );
 }
 
 const PEEK_SIZE = 100;
-/** Partie visible au-dessus de la barre du bas : la feuille, la tête et la main qui salue. */
-const PEEK_VISIBLE = (PEEK_SIZE * 68) / VIEW_W;
+/**
+ * Partie visible au-dessus de la barre du bas : la tête et la main qui salue. La feuille du frigo 3D est
+ * plus haute : il dépasse un peu plus, pour qu’on voie ses yeux.
+ */
+const PEEK_VISIBLE: Record<MascotId, number> = {
+  fridge: (PEEK_SIZE * 84) / VIEW_W,
+  jar: (PEEK_SIZE * 68) / VIEW_W,
+  carton: (PEEK_SIZE * 68) / VIEW_W,
+};
 /** Hauteur dont elle sort de la barre pour parler : on voit sa tête, ses bras et le haut des portes. */
 const RISE = 52;
 /** Marge au-dessus de la tête pour que les sauts ne soient pas coupés. */
@@ -416,6 +402,7 @@ export function PeekingFridgeMascot({
 }: PeekingFridgeMascotProps) {
   // Personnage choisi dans les Réglages (le frigo par défaut).
   const mascotKind = useSettings().settings.mascot;
+  const peekVisible = PEEK_VISIBLE[mascotKind];
   const reduceMotion = useReducedMotion();
   const focused = useIsFocused();
   // Sur iPad, la mascotte se cale sur la colonne de contenu, pas sur le bord de l’écran.
@@ -446,7 +433,7 @@ export function PeekingFridgeMascot({
   });
 
   // Cachée au départ : elle sort de derrière la barre à la première apparition.
-  const tuck = useSharedValue(reduceMotion ? 0 : PEEK_VISIBLE);
+  const tuck = useSharedValue(reduceMotion ? 0 : peekVisible);
   const rise = useSharedValue(0);
   const bob = useSharedValue(0);
   const lift = useSharedValue(0);
@@ -456,7 +443,7 @@ export function PeekingFridgeMascot({
   const firstShow = useRef(true);
 
   useEffect(() => {
-    const target = tucked ? PEEK_VISIBLE : 0;
+    const target = tucked ? peekVisible : 0;
     if (reduceMotion) {
       tuck.set(target);
       return;
@@ -464,7 +451,7 @@ export function PeekingFridgeMascot({
     const spring = withSpring(target, { damping: 14, stiffness: 160 });
     tuck.set(firstShow.current && !tucked ? withDelay(500, spring) : spring);
     if (!tucked) firstShow.current = false;
-  }, [tucked, reduceMotion, tuck]);
+  }, [tucked, reduceMotion, tuck, peekVisible]);
 
   // Elle sort de la barre pendant qu’elle parle, et y retourne ensuite.
   useEffect(() => {
@@ -614,7 +601,7 @@ export function PeekingFridgeMascot({
       {/* La barre du bas cache ce qui dépasse en dessous : c’est ce qui la fait « sortir » de la barre. */}
       {/* Le dessin est décoratif ; la bulle, elle, est lue par le lecteur d’écran. */}
       <View
-        style={[styles.clip, { left: gutter }]}
+        style={[styles.clip, { left: gutter, height: HEADROOM + RISE + peekVisible }]}
         pointerEvents="box-none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -643,7 +630,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     width: PEEK_SIZE,
-    height: HEADROOM + RISE + PEEK_VISIBLE,
     overflow: 'hidden',
   },
   mascot: { marginTop: HEADROOM + RISE },

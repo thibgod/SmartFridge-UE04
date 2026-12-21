@@ -17,7 +17,7 @@ const product = (name: string): Product => ({
   updatedAt: '2026-10-01T00:00:00Z',
 });
 
-const imageOf = (name: string) => decodeURIComponent(findCatalogImage(name)?.split('FilePath/')[1]?.split('?')[0] ?? '');
+const imageOf = (name: string) => findCatalogImage(name)?.replace('photo:', '') ?? '';
 const recipesFor = (name: string) => RECIPES.filter((r) => productRelevance(r, product(name)) === 'ingredient').map((r) => r.id);
 
 describe('analyse des noms d’aliments', () => {
@@ -44,13 +44,13 @@ describe('analyse des noms d’aliments', () => {
 
 describe('illustrations : on montre l’aliment, pas son parfum', () => {
   it.each([
-    ['Petits pains au beurre', 'Baguette mie.jpg'],
-    ['Beurre doux', 'Block of butter 20200928 080207.jpg'],
-    ['Jus d’orange', 'Orange_juice_1.jpg'],
-    ['Yaourt à la fraise', 'Joghurt.jpg'],
-    ['Filet de saumon', 'Raw salmon fillets.jpg'],
-    ['Pommes de terre', 'Patates.jpg'],
-    ['Pâté de campagne', 'Wurstplatte.jpg'],
+    ['Petits pains au beurre', 'pain'],
+    ['Beurre doux', 'beurre'],
+    ['Jus d’orange', 'jus'],
+    ['Yaourt à la fraise', 'yaourt'],
+    ['Filet de saumon', 'saumon'],
+    ['Pommes de terre', 'pomme-de-terre'],
+    ['Pâté de campagne', 'saucisse'],
   ])('%s → %s', (name, file) => {
     expect(imageOf(name)).toBe(file);
   });

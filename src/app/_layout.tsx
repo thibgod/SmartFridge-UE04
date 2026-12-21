@@ -126,7 +126,9 @@ function RootStack() {
         <Stack.Screen name="product/new" options={{ title: 'Ajouter un produit', presentation: 'modal', ...formHeader }} />
         <Stack.Screen name="product/[id]/index" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="product/[id]/edit" options={{ title: 'Modifier le produit', presentation: 'modal', ...formHeader }} />
+        <Stack.Screen name="recipe/new" options={{ title: 'Nouvelle recette', presentation: 'modal', ...formHeader }} />
         <Stack.Screen name="recipe/[id]/index" options={{ headerShown: false, presentation: 'modal' }} />
+        <Stack.Screen name="recipe/[id]/edit" options={{ title: 'Modifier la recette', presentation: 'modal', ...formHeader }} />
         <Stack.Screen
           name="recipe/[id]/cook"
           options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}

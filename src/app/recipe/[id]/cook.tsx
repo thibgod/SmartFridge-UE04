@@ -1,28 +1,38 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/EmptyState';
+import { RecipeReview } from '@/components/recipes/RecipeReview';
 import { Button } from '@/components/ui/Button';
 import { GlassButton, GlassSurface } from '@/components/glass';
-import { RECIPES } from '@/data/recipes';
 import { isRecipeLocked } from '@/features/premium/limits';
 import { usePremium } from '@/features/premium/PremiumProvider';
-import { formatIngredient, stepTimerMinutes } from '@/features/recipes/recipeIngredients';
+import {
+  addCookTimer,
+  COOK_TIMER_PREFIX,
+  cookTimerMessage,
+  formatClock,
+  remainingSeconds,
+  type CookTimer,
+} from '@/features/recipes/cookTimers';
+import { formatIngredient, ingredientsForStep, stepTimerMinutes } from '@/features/recipes/recipeIngredients';
 import { useCookRecipe } from '@/features/recipes/useCookRecipe';
-import { HEADING_FONT_SCALE, PRESSED, fontSize, makeStyles, spacing, useTheme } from '@/theme';
+import { useRecipeLog } from '@/features/recipes/RecipeLogProvider';
+import { HEADING_FONT_SCALE, PRESSED, fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
 import { glassRadius, withAlpha } from '@/theme/liquidGlass';
 import type { Recipe } from '@/types/content';
+import { cancelCookTimer, ensurePermission, scheduleCookTimer } from '@/services/notifications';
 import { haptics } from '@/utils/haptics';
 import { pluralize } from '@/utils/text';
 import { goBack } from '@/utils/navigation';
 
 export default function CookScreen() {
   const { id, servings } = useLocalSearchParams<{ id: string; servings?: string }>();
-  const recipe = RECIPES.find((r) => r.id === id);
+  const recipe = useRecipeLog().findRecipe(id);
   const { isPremium, showPaywall } = usePremium();
   if (recipe && isRecipeLocked(recipe.id, isPremium)) {
     return (
@@ -53,7 +63,15 @@ export default function CookScreen() {
   return <CookMode recipe={recipe} servings={Number.isFinite(people) && people > 0 ? people : recipe.servings} />;
 }
 
-const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+type SpeechModule = typeof import('expo-speech');
+/** Synthèse vocale du téléphone (hors ligne) ; absente d’une ancienne version de développement : pas de lecture. */
+let speech: SpeechModule | null = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  speech = require('expo-speech') as SpeechModule;
+} catch {
+  speech = null;
+}
 
 /** Mode cuisine : une étape à la fois, en grand, l’écran reste allumé. */
 function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
@@ -65,8 +83,10 @@ function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
   const { usable, selected, toggle, cooked } = useCookRecipe(recipe);
   // Étape -1 : ingrédients à préparer ; au-delà de la dernière : écran de fin.
   const [index, setIndex] = useState(-1);
-  const [timer, setTimer] = useState<{ step: number; endsAt: number } | null>(null);
+  const [timers, setTimers] = useState<CookTimer[]>([]);
   const [now, setNow] = useState(() => Date.now());
+  const [reading, setReading] = useState(false);
+  const rung = useRef(new Set<string>());
   const [saved, setSaved] = useState<number | null>(null);
   const [error, setError] = useState(false);
 
@@ -74,27 +94,86 @@ function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
   const finished = index >= total;
   const step = index >= 0 && !finished ? recipe.steps[index] : undefined;
   const stepMinutes = step ? stepTimerMinutes(step) : null;
-  const remaining = timer ? Math.max(0, Math.round((timer.endsAt - now) / 1000)) : 0;
+  const stepIngredients = step ? ingredientsForStep(recipe, step) : [];
+  const running = timers.length > 0;
 
   useEffect(() => {
-    if (!timer) return;
+    if (!running) return;
     const interval = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(interval);
-  }, [timer]);
+  }, [running]);
 
+  // Vibration une seule fois par minuteur terminé.
   useEffect(() => {
-    if (timer && remaining === 0) haptics.warning();
-  }, [timer, remaining]);
+    for (const t of timers) {
+      if (remainingSeconds(t, now) === 0 && !rung.current.has(t.id)) {
+        rung.current.add(t.id);
+        haptics.warning();
+      }
+    }
+  }, [timers, now]);
+
+  // En quittant le mode cuisine, les minuteurs ne doivent plus sonner.
+  const timersRef = useRef(timers);
+  useEffect(() => {
+    timersRef.current = timers;
+  }, [timers]);
+  useEffect(
+    () => () => {
+      timersRef.current.forEach((t) => void cancelCookTimer(COOK_TIMER_PREFIX + t.id));
+      speech?.stop();
+    },
+    [],
+  );
+
+  // Lecture à voix haute de l’étape affichée, en français, sur le téléphone.
+  useEffect(() => {
+    if (!reading || !speech) return;
+    speech.stop();
+    const text =
+      index === -1
+        ? `Sortez les ingrédients : ${recipe.ingredients
+            .map((ingredient) => {
+              const { amount, label } = formatIngredient(ingredient, servings, recipe.servings);
+              return `${amount ?? ''} ${label}`.trim();
+            })
+            .join(', ')}.`
+        : finished
+          ? 'Bon appétit !'
+          : `Étape ${index + 1}. ${step ?? ''}`;
+    speech.speak(text, { language: 'fr-FR' });
+  }, [reading, index, finished, step, recipe, servings]);
 
   const go = (next: number) => {
     haptics.select();
     setIndex(Math.min(total, Math.max(-1, next)));
   };
 
-  const startTimer = (minutes: number) => {
+  const startTimer = async (minutes: number) => {
     haptics.light();
-    setNow(Date.now());
-    setTimer({ step: index, endsAt: Date.now() + minutes * 60_000 });
+    const start = Date.now();
+    const next = addCookTimer(timers, index, minutes, start);
+    // Minuteurs remplacés ou écartés : leur notification ne doit plus sonner.
+    timers.filter((t) => !next.includes(t)).forEach((t) => void cancelCookTimer(COOK_TIMER_PREFIX + t.id));
+    setNow(start);
+    setTimers(next);
+    const added = next.find((t) => !timers.includes(t));
+    if (!added) return;
+    await ensurePermission().catch(() => undefined);
+    const { title, body } = cookTimerMessage(recipe.title, index);
+    await scheduleCookTimer(COOK_TIMER_PREFIX + added.id, added.endsAt, title, body);
+  };
+
+  const stopTimer = (timer: CookTimer) => {
+    haptics.select();
+    void cancelCookTimer(COOK_TIMER_PREFIX + timer.id);
+    setTimers((current) => current.filter((t) => t.id !== timer.id));
+  };
+
+  const toggleReading = () => {
+    haptics.select();
+    if (reading) speech?.stop();
+    setReading(!reading);
   };
 
   const finish = async () => {
@@ -106,8 +185,6 @@ function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
     }
   };
 
-  const timerDone = timer !== null && remaining === 0;
-
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.header}>
@@ -117,6 +194,14 @@ function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
             {recipe.title}
           </Text>
         </View>
+        {speech ? (
+          <GlassButton
+            icon={reading ? 'volume-high' : 'volume-mute-outline'}
+            iconOnly
+            label={reading ? 'Arrêter la lecture à voix haute' : 'Lire les étapes à voix haute'}
+            onPress={toggleReading}
+          />
+        ) : null}
         <GlassButton icon="close" iconOnly label="Quitter le mode cuisine" onPress={goBack} />
       </View>
 
@@ -126,29 +211,32 @@ function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
         ))}
       </View>
 
-      {timer ? (
-        <Pressable
-          onPress={() => setTimer(null)}
-          accessibilityRole="button"
-          accessibilityLabel={
-            timerDone ? 'Minuteur terminé, toucher pour fermer' : `Minuteur : ${formatClock(remaining)}, toucher pour arrêter`
-          }
-          style={({ pressed }) => pressed && PRESSED}
-        >
-          {/* Minuteur sur une plaque de verre, teintée par l’accent quand c’est prêt. */}
-          <GlassSurface material="regular" prominent={timerDone} radius={glassRadius.control} style={styles.timerBanner}>
-            <Ionicons
-              name={timerDone ? 'alarm' : 'timer-outline'}
-              size={22}
-              color={timerDone ? colors.onPrimary : colors.primary}
-            />
-            <Text style={[styles.timerText, timerDone && styles.timerTextDone]}>
-              {timerDone ? `C’est prêt ! (étape ${timer.step + 1})` : `${formatClock(remaining)} · étape ${timer.step + 1}`}
-            </Text>
-            <Ionicons name="close" size={18} color={timerDone ? colors.onPrimary : colors.textMuted} />
-          </GlassSurface>
-        </Pressable>
-      ) : null}
+      {timers.map((timer) => {
+        const remaining = remainingSeconds(timer, now);
+        const done = remaining === 0;
+        return (
+          <Pressable
+            key={timer.id}
+            onPress={() => stopTimer(timer)}
+            accessibilityRole="button"
+            accessibilityLabel={
+              done
+                ? `Minuteur de l’étape ${timer.step + 1} terminé, toucher pour fermer`
+                : `Minuteur de l’étape ${timer.step + 1} : ${formatClock(remaining)}, toucher pour arrêter`
+            }
+            style={({ pressed }) => pressed && PRESSED}
+          >
+            {/* Minuteur sur une plaque de verre, teintée par l’accent quand c’est prêt. */}
+            <GlassSurface material="regular" prominent={done} radius={glassRadius.control} style={styles.timerBanner}>
+              <Ionicons name={done ? 'alarm' : 'timer-outline'} size={22} color={done ? colors.onPrimary : colors.primary} />
+              <Text style={[styles.timerText, done && styles.timerTextDone]}>
+                {done ? `C’est prêt ! (étape ${timer.step + 1})` : `${formatClock(remaining)} · étape ${timer.step + 1}`}
+              </Text>
+              <Ionicons name="close" size={18} color={done ? colors.onPrimary : colors.textMuted} />
+            </GlassSurface>
+          </Pressable>
+        );
+      })}
 
       <ScrollView contentContainerStyle={styles.body}>
         {index === -1 ? (
@@ -208,11 +296,14 @@ function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
                 {error ? <Text style={styles.error}>L’enregistrement a échoué. Réessayez.</Text> : null}
               </>
             ) : (
-              <Text style={styles.endText}>
-                {saved > 0
-                  ? `${pluralize(saved, 'produit sauvé', 'produits sauvés')} du gaspillage. Bravo !`
-                  : 'Recette ajoutée à votre historique.'}
-              </Text>
+              <>
+                <Text style={styles.endText}>
+                  {saved > 0
+                    ? `${pluralize(saved, 'produit sauvé', 'produits sauvés')} du gaspillage. Bravo !`
+                    : 'Recette ajoutée à votre historique.'}
+                </Text>
+                <RecipeReview recipeId={recipe.id} compact />
+              </>
             )}
           </View>
         ) : (
@@ -223,14 +314,29 @@ function CookMode({ recipe, servings }: { recipe: Recipe; servings: number }) {
             <Text style={styles.stepText} accessibilityLiveRegion="polite" maxFontSizeMultiplier={HEADING_FONT_SCALE}>
               {step}
             </Text>
+            {stepIngredients.length > 0 ? (
+              <View style={styles.stepIngredients} accessibilityLabel="Quantités pour cette étape">
+                {stepIngredients.map((ingredient) => {
+                  const { amount, label } = formatIngredient(ingredient, servings, recipe.servings);
+                  return (
+                    <View key={ingredient.name} style={styles.stepIngredient}>
+                      <Text style={styles.stepIngredientText}>
+                        {amount ? <Text style={styles.bold}>{amount} </Text> : null}
+                        {label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
             {stepMinutes ? (
               <Button
-                label={`Minuteur ${stepMinutes} min`}
+                label={timers.some((t) => t.step === index) ? `Relancer ${stepMinutes} min` : `Minuteur ${stepMinutes} min`}
                 icon="timer-outline"
                 variant="tonal"
                 size="lg"
                 style={styles.timerButton}
-                onPress={() => startTimer(stepMinutes)}
+                onPress={() => void startTimer(stepMinutes)}
               />
             ) : null}
           </>
@@ -313,6 +419,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   stepText: { fontSize: 28, lineHeight: 38, fontWeight: '600', color: colors.text, marginTop: spacing.md },
   timerButton: { marginTop: spacing.xl, alignSelf: 'flex-start' },
+  stepIngredients: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
+  stepIngredient: {
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+  },
+  stepIngredientText: { fontSize: fontSize.body, color: colors.text },
   prepTitle: {
     fontSize: fontSize.heading,
     fontWeight: '800',

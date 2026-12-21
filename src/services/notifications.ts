@@ -15,6 +15,7 @@ import { addDays, parseLocalDate } from '@/utils/date';
  */
 
 const CHANNEL_ID = 'expiry-reminders';
+const TIMER_CHANNEL_ID = 'cook-timers';
 const IDENTIFIER_PREFIX = 'expiry-';
 /** Délai minimal avant déclenchement pour qu’un rappel ait du sens. */
 const MIN_LEAD_MS = 60_000;
@@ -69,6 +70,11 @@ export async function initNotifications(): Promise<void> {
       name: 'Rappels de péremption',
       description: 'Vous prévient la veille de la date de péremption d’un produit.',
       importance: Notifications.AndroidImportance.HIGH,
+    });
+    await Notifications.setNotificationChannelAsync(TIMER_CHANNEL_ID, {
+      name: 'Minuteurs de cuisine',
+      description: 'Sonne à la fin d’un minuteur du mode cuisine, même si l’app est en arrière-plan.',
+      importance: Notifications.AndroidImportance.MAX,
     });
   }
 }
@@ -141,28 +147,30 @@ export function planReminders(
     byDay.set(day, [...(byDay.get(day) ?? []), product]);
   }
 
-  return [...byDay.entries()]
-    .map(([day, group]): ReminderPlan => {
-      const triggerAt = getReminderDate(group[0] as Product, options);
-      const sorted = [...group].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-      const single = sorted.length === 1 ? sorted[0] : undefined;
-      return {
-        identifier: `${IDENTIFIER_PREFIX}day-${day}`,
-        productId: single?.id,
-        productIds: sorted.map((p) => p.id),
-        triggerAt,
-        title: single
-          ? reminderTitle(single.name, options.daysBefore)
-          : `${sorted.length} produits périment ${whenLabel(options.daysBefore)}`,
-        body: single
-          ? 'Pensez à le cuisiner ou à le congeler pour éviter le gaspillage.'
-          : `${listNames(sorted.map((p) => p.name))} : pensez à les cuisiner ou à les congeler.`,
-      };
-    })
-    // Produits déjà périmés ou rappel trop proche : rien à planifier, le bandeau de l’app prend le relais.
-    .filter((plan) => plan.triggerAt.getTime() - now.getTime() >= MIN_LEAD_MS)
-    .sort((a, b) => a.triggerAt.getTime() - b.triggerAt.getTime())
-    .slice(0, MAX_SCHEDULED);
+  return (
+    [...byDay.entries()]
+      .map(([day, group]): ReminderPlan => {
+        const triggerAt = getReminderDate(group[0] as Product, options);
+        const sorted = [...group].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+        const single = sorted.length === 1 ? sorted[0] : undefined;
+        return {
+          identifier: `${IDENTIFIER_PREFIX}day-${day}`,
+          productId: single?.id,
+          productIds: sorted.map((p) => p.id),
+          triggerAt,
+          title: single
+            ? reminderTitle(single.name, options.daysBefore)
+            : `${sorted.length} produits périment ${whenLabel(options.daysBefore)}`,
+          body: single
+            ? 'Pensez à le cuisiner ou à le congeler pour éviter le gaspillage.'
+            : `${listNames(sorted.map((p) => p.name))} : pensez à les cuisiner ou à les congeler.`,
+        };
+      })
+      // Produits déjà périmés ou rappel trop proche : rien à planifier, le bandeau de l’app prend le relais.
+      .filter((plan) => plan.triggerAt.getTime() - now.getTime() >= MIN_LEAD_MS)
+      .sort((a, b) => a.triggerAt.getTime() - b.triggerAt.getTime())
+      .slice(0, MAX_SCHEDULED)
+  );
 }
 
 const signatureOf = (triggerAt: number, title: string, body: string) => `${triggerAt}|${title}|${body}`;
@@ -192,8 +200,7 @@ export async function syncExpiryReminders(
     if (!request.identifier.startsWith(IDENTIFIER_PREFIX)) continue;
     const plan = wanted.get(request.identifier);
     const isCurrent =
-      plan !== undefined &&
-      scheduledSignature(request) === signatureOf(plan.triggerAt.getTime(), plan.title, plan.body);
+      plan !== undefined && scheduledSignature(request) === signatureOf(plan.triggerAt.getTime(), plan.title, plan.body);
 
     if (isCurrent) upToDate.add(request.identifier);
     else await Notifications.cancelScheduledNotificationAsync(request.identifier).catch(() => undefined);
@@ -233,4 +240,24 @@ export async function countScheduledReminders(): Promise<number> {
   if (UNSUPPORTED) return 0;
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   return scheduled.filter((request) => request.identifier.startsWith(IDENTIFIER_PREFIX)).length;
+}
+
+/**
+ * Minuteur du mode cuisine : sonne même si l’app passe en arrière-plan ou si l’écran se verrouille.
+ * Sans autorisation des notifications, le minuteur reste affiché dans l’app (aucune erreur).
+ */
+export async function scheduleCookTimer(identifier: string, endsAt: number, title: string, body: string): Promise<void> {
+  if (UNSUPPORTED || endsAt - Date.now() < 1000) return;
+  if ((await getPermissionState()) !== 'granted') return;
+  await Notifications.scheduleNotificationAsync({
+    identifier,
+    content: { title, body, sound: true, data: { cookTimer: true } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(endsAt), channelId: TIMER_CHANNEL_ID },
+  }).catch(() => undefined);
+}
+
+/** Annule un minuteur arrêté (ou dont la fin a été vue dans l’app). */
+export async function cancelCookTimer(identifier: string): Promise<void> {
+  if (UNSUPPORTED) return;
+  await Notifications.cancelScheduledNotificationAsync(identifier).catch(() => undefined);
 }

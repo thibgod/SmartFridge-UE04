@@ -4,10 +4,10 @@ import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { RecipeImage } from '@/components/recipes/RecipeImage';
-import { RECIPES } from '@/data/recipes';
 import { isRecipeLocked } from '@/features/premium/limits';
 import { usePremium } from '@/features/premium/PremiumProvider';
 import { pickPriorityRecipes, rankRecipes } from '@/features/recipes/recipeMatching';
+import { useRecipeLog } from '@/features/recipes/RecipeLogProvider';
 import { useLargeText } from '@/hooks/useLargeText';
 import { CHROME_FONT_SCALE, fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
 import type { LocalDateString, Product } from '@/types/product';
@@ -28,13 +28,14 @@ export function TonightCard({ products, today, threshold }: TonightCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { isPremium } = usePremium();
+  const { allRecipes } = useRecipeLog();
   // Raccourci de l’accueil : il mène toujours à une recette accessible, jamais à un cadenas.
   // Très grand texte : photo au-dessus, texte sur toute la largeur (sinon il ne tient plus à côté).
   const largeText = useLargeText();
   const match = useMemo(() => {
-    const available = RECIPES.filter((recipe) => !isRecipeLocked(recipe.id, isPremium));
+    const available = allRecipes.filter((recipe) => !isRecipeLocked(recipe.id, isPremium));
     return pickPriorityRecipes(rankRecipes(available, products, parseLocalDate(today), threshold), 1)[0];
-  }, [products, today, threshold, isPremium]);
+  }, [allRecipes, products, today, threshold, isPremium]);
   if (!match) return null;
 
   const { recipe, urgentProducts, coverage } = match;
@@ -51,7 +52,7 @@ export function TonightCard({ products, today, threshold }: TonightCardProps) {
       accessibilityLabel={`Idée pour ce soir : ${recipe.title}, ${recipe.durationMinutes} minutes. Sauve ${saves}.`}
       style={({ pressed }) => [styles.card, largeText && styles.cardStacked, pressed && styles.pressed]}
     >
-      <RecipeImage recipe={recipe} style={largeText ? styles.imageStacked : styles.image} width={300} />
+      <RecipeImage recipe={recipe} style={largeText ? styles.imageStacked : styles.image} />
       <View style={largeText ? styles.bodyStacked : styles.body}>
         <Text style={styles.eyebrow} maxFontSizeMultiplier={CHROME_FONT_SCALE}>
           Idée pour ce soir

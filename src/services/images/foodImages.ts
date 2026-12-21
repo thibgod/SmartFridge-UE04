@@ -2,13 +2,14 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import { FOOD_IMAGES, type CatalogEntry } from '@/data/foodImages';
+import { PHOTO_LIBRARY, type PhotoKey } from '@/data/photoLibrary';
 import type { ProductCategory } from '@/types/product';
 import { headMatches, keywordTokens, parseFoodName, significantHead } from '@/utils/foodName';
 import { normalizeText } from '@/utils/text';
 
 /**
  * Illustrations automatiques. Ordre de résolution pour un produit sans photo Open Food Facts :
- *   1. catalogue local vérifié (data/foodImages) → aucune requête de recherche ;
+ *   1. catalogue local (data/foodImages) → photo embarquée (data/photoLibrary), aucune requête ;
  *   2. recherche Wikipédia (fr) sur le nom du produit, avec garde-fous de pertinence ;
  *   3. sinon : icône de catégorie (repli visuel, jamais d’image hors sujet).
  * Seul le nom du produit est envoyé ; aucune donnée personnelle.
@@ -31,6 +32,27 @@ export function commonsThumbUrl(file: string, width = 480): string {
   return `${COMMONS_FILE_PATH}${encodeURIComponent(file)}?width=${width}`;
 }
 
+/** Préfixe des adresses de la photothèque intégrée : « photo:courgette ». */
+const LIBRARY_PREFIX = 'photo:';
+
+/** Adresse d’une photo de la photothèque intégrée (pas une URL : voir imageSourceFor). */
+export function libraryPhotoUri(key: PhotoKey): string {
+  return `${LIBRARY_PREFIX}${key}`;
+}
+
+/** Clé de la photothèque si l’adresse en désigne une, sinon null. */
+export function libraryPhotoKey(uri: string | null | undefined): PhotoKey | null {
+  if (!uri?.startsWith(LIBRARY_PREFIX)) return null;
+  const key = uri.slice(LIBRARY_PREFIX.length);
+  return key in PHOTO_LIBRARY ? (key as PhotoKey) : null;
+}
+
+/** Source à donner à expo-image : la photo embarquée, ou l’adresse distante avec l’en-tête Wikimedia. */
+export function imageSourceFor(uri: string): number | { uri: string; headers?: Record<string, string> } {
+  const key = libraryPhotoKey(uri);
+  return key ? PHOTO_LIBRARY[key].asset : { uri, headers: IMAGE_HEADERS };
+}
+
 /** Clé de cache stable pour un nom de produit (version 2 : analyse du nom principal). */
 export function imageCacheKey(name: string): string {
   const { all } = parseFoodName(name);
@@ -49,12 +71,12 @@ export function findCatalogEntry(name: string): CatalogEntry | null {
 }
 
 /**
- * Photo vérifiée de l’aliment. null si l’aliment n’est pas au catalogue, ou s’il y est
+ * Photo embarquée de l’aliment. null si l’aliment n’est pas au catalogue, ou s’il y est
  * sans photo (ex. « Confiture de fraises » : on ne montre pas des fraises).
  */
-export function findCatalogImage(name: string, width = 480): string | null {
+export function findCatalogImage(name: string): string | null {
   const entry = findCatalogEntry(name);
-  return entry?.file ? commonsThumbUrl(entry.file, width) : null;
+  return entry?.photo ? libraryPhotoUri(entry.photo) : null;
 }
 
 /** L’aliment est-il reconnu par le catalogue (même sans photo) ? */
@@ -69,8 +91,23 @@ export function guessCategory(name: string): ProductCategory | null {
 
 /** Qualificatifs d’homonymie acceptés : « Moutarde (condiment) » oui, « Basilic (mythologie) » non. */
 const ALLOWED_QUALIFIERS = [
-  'aliment', 'cuisine', 'condiment', 'plante', 'fruit', 'legume', 'fromage', 'boeuf', 'viande',
-  'poisson', 'plat', 'boisson', 'pate', 'gastronomie', 'patisserie', 'sauce', 'dessert',
+  'aliment',
+  'cuisine',
+  'condiment',
+  'plante',
+  'fruit',
+  'legume',
+  'fromage',
+  'boeuf',
+  'viande',
+  'poisson',
+  'plat',
+  'boisson',
+  'pate',
+  'gastronomie',
+  'patisserie',
+  'sauce',
+  'dessert',
 ];
 
 interface WikiPage {
@@ -87,12 +124,73 @@ interface WikiPage {
  */
 const FOOD_DESCRIPTION = new RegExp(
   `\\b(${[
-    'aliment', 'alimentaire', 'plat', 'mets', 'preparation', 'culinaire', 'cuisine', 'gastronomie', 'gastronomique', 'recette', 'specialite',
-    'fruit', 'legume', 'potager', 'potagere', 'plante', 'espece', 'variete', 'cultivar', 'champignon', 'cereale', 'graine', 'noix',
-    'fromage', 'lait', 'laitier', 'laitiere', 'yaourt', 'creme', 'beurre', 'oeuf', 'viande', 'charcuterie', 'volaille', 'poisson',
-    'crustace', 'mollusque', 'fruits de mer', 'patisserie', 'gateau', 'dessert', 'biscuit', 'confiserie', 'chocolat',
-    'pain', 'viennoiserie', 'pate', 'pates', 'riz', 'farine', 'sucre', 'sauce', 'condiment', 'epice', 'aromatique',
-    'soupe', 'boisson', 'jus', 'vin', 'biere', 'alcool', 'liqueur', 'cafe', 'the', 'huile', 'conserve', 'en-cas',
+    'aliment',
+    'alimentaire',
+    'plat',
+    'mets',
+    'preparation',
+    'culinaire',
+    'cuisine',
+    'gastronomie',
+    'gastronomique',
+    'recette',
+    'specialite',
+    'fruit',
+    'legume',
+    'potager',
+    'potagere',
+    'plante',
+    'espece',
+    'variete',
+    'cultivar',
+    'champignon',
+    'cereale',
+    'graine',
+    'noix',
+    'fromage',
+    'lait',
+    'laitier',
+    'laitiere',
+    'yaourt',
+    'creme',
+    'beurre',
+    'oeuf',
+    'viande',
+    'charcuterie',
+    'volaille',
+    'poisson',
+    'crustace',
+    'mollusque',
+    'fruits de mer',
+    'patisserie',
+    'gateau',
+    'dessert',
+    'biscuit',
+    'confiserie',
+    'chocolat',
+    'pain',
+    'viennoiserie',
+    'pate',
+    'pates',
+    'riz',
+    'farine',
+    'sucre',
+    'sauce',
+    'condiment',
+    'epice',
+    'aromatique',
+    'soupe',
+    'boisson',
+    'jus',
+    'vin',
+    'biere',
+    'alcool',
+    'liqueur',
+    'cafe',
+    'the',
+    'huile',
+    'conserve',
+    'en-cas',
   ].join('|')})(s|x)?\\b`,
 );
 

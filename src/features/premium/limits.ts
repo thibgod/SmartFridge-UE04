@@ -47,7 +47,8 @@ export function remainingProductSlots(activeCount: number, isPremium: boolean): 
 }
 
 export function isRecipeLocked(recipeId: string, isPremium: boolean): boolean {
-  return !isPremium && !FREE_RECIPE_IDS.has(recipeId);
+  // Une recette créée par l’utilisateur lui appartient : jamais verrouillée.
+  return !isPremium && !FREE_RECIPE_IDS.has(recipeId) && !recipeId.startsWith('perso-');
 }
 
 /** « 2026-10 » : mois du compteur de tickets (heure locale). */

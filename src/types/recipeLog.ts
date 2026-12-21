@@ -23,3 +23,12 @@ export interface MealPlanEntry {
   servings: number;
   addedAt: string; // ISO
 }
+
+/** Avis personnel sur une recette : note et mémo (« moins de sel la prochaine fois »). */
+export interface RecipeNote {
+  recipeId: string;
+  /** De 1 à 5 étoiles ; absente = pas encore notée. */
+  rating?: number;
+  memo?: string;
+  updatedAt: string; // ISO
+}

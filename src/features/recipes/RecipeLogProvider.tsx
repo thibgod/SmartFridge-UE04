@@ -3,9 +3,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { createRecipeLogRepository } from '@/repositories/recipeLogRepository';
 import type { LocalDateString } from '@/types/product';
-import type { CookedEntry, MealPlanEntry, RecipeStats } from '@/types/recipeLog';
+import { RECIPES } from '@/data/recipes';
+import type { Recipe } from '@/types/content';
+import type { CookedEntry, MealPlanEntry, RecipeNote, RecipeStats } from '@/types/recipeLog';
+import { createId } from '@/utils/id';
 import { todayLocalDate } from '@/utils/date';
 
+import { CUSTOM_RECIPE_PREFIX } from './customRecipes';
 import { stalePlanEntries } from './mealPlan';
 
 interface RecipeLogContextValue {
@@ -20,11 +24,24 @@ interface RecipeLogContextValue {
   planMeal: (recipeId: string, day: LocalDateString, servings: number) => Promise<MealPlanEntry>;
   setMealServings: (id: string, servings: number) => Promise<void>;
   removeMeals: (ids: readonly string[]) => Promise<void>;
+  /** Avis (note, mémo) par recette. */
+  notes: ReadonlyMap<string, RecipeNote>;
+  setNote: (recipeId: string, changes: { rating?: number | null; memo?: string }) => Promise<void>;
+  /** Recettes créées par l’utilisateur (« Mes recettes »). */
+  customRecipes: Recipe[];
+  /** Recettes perso puis les recettes intégrées. */
+  allRecipes: Recipe[];
+  findRecipe: (id: string) => Recipe | undefined;
+  /** Enregistre une recette perso ; sans identifiant, en crée une. Rend l’identifiant. */
+  saveCustomRecipe: (build: (id: string) => Recipe, id?: string) => Promise<string>;
+  deleteCustomRecipe: (id: string) => Promise<void>;
   restoreLog: (
     favorites: readonly string[],
     history: readonly CookedEntry[],
     mode: 'replace' | 'merge',
     mealPlan?: readonly MealPlanEntry[],
+    customRecipes?: readonly Recipe[],
+    notes?: readonly RecipeNote[],
   ) => Promise<void>;
   clearLog: () => Promise<void>;
 }
@@ -38,19 +55,35 @@ export function RecipeLogProvider({ children }: PropsWithChildren) {
   const [favorites, setFavorites] = useState<ReadonlySet<string>>(new Set());
   const [history, setHistory] = useState<CookedEntry[]>([]);
   const [mealPlan, setMealPlan] = useState<MealPlanEntry[]>([]);
+  const [notes, setNotes] = useState<ReadonlyMap<string, RecipeNote>>(new Map());
+  const [customRecipes, setCustomRecipes] = useState<Recipe[]>([]);
 
   const refresh = useCallback(async () => {
-    const [fav, hist, plan] = await Promise.all([repository.getFavorites(), repository.getHistory(), repository.getMealPlan()]);
+    const [fav, hist, plan, noteList, custom] = await Promise.all([
+      repository.getFavorites(),
+      repository.getHistory(),
+      repository.getMealPlan(),
+      repository.getNotes(),
+      repository.getCustomRecipes(),
+    ]);
     setFavorites(new Set(fav));
     setHistory(hist);
     setMealPlan(plan);
+    setNotes(new Map(noteList.map((note) => [note.recipeId, note])));
+    setCustomRecipes(custom);
   }, [repository]);
 
   // Chargement initial (même schéma que la liste de courses : l’état n’est écrit qu’au retour de la lecture).
   useEffect(() => {
     let active = true;
-    Promise.all([repository.getFavorites(), repository.getHistory(), repository.getMealPlan()])
-      .then(async ([fav, hist, plan]) => {
+    Promise.all([
+      repository.getFavorites(),
+      repository.getHistory(),
+      repository.getMealPlan(),
+      repository.getNotes(),
+      repository.getCustomRecipes(),
+    ])
+      .then(async ([fav, hist, plan, noteList, custom]) => {
         // Les repas passés depuis plus d’une semaine ne servent plus : on les efface au lancement.
         const stale = stalePlanEntries(plan, todayLocalDate());
         if (stale.length > 0) await repository.removeMeals(stale.map((entry) => entry.id));
@@ -58,6 +91,8 @@ export function RecipeLogProvider({ children }: PropsWithChildren) {
         setFavorites(new Set(fav));
         setHistory(hist);
         setMealPlan(plan.filter((entry) => !stale.includes(entry)));
+        setNotes(new Map(noteList.map((note) => [note.recipeId, note])));
+        setCustomRecipes(custom);
       })
       .catch((error: unknown) => console.warn('[SmartFridge] Historique des recettes illisible', error));
     return () => {
@@ -125,9 +160,53 @@ export function RecipeLogProvider({ children }: PropsWithChildren) {
     [repository, refresh],
   );
 
+  const setNote = useCallback(
+    async (recipeId: string, changes: { rating?: number | null; memo?: string }) => {
+      const current = notes.get(recipeId);
+      const rating = changes.rating === undefined ? current?.rating : (changes.rating ?? undefined);
+      const memo = (changes.memo === undefined ? current?.memo : changes.memo)?.trim();
+      await repository.setNote({
+        recipeId,
+        ...(rating ? { rating } : {}),
+        ...(memo ? { memo } : {}),
+        updatedAt: new Date().toISOString(),
+      });
+      await refresh();
+    },
+    [notes, repository, refresh],
+  );
+
+  const allRecipes = useMemo(() => [...customRecipes, ...RECIPES], [customRecipes]);
+  const findRecipe = useCallback((id: string) => allRecipes.find((recipe) => recipe.id === id), [allRecipes]);
+
+  const saveCustomRecipe = useCallback(
+    async (build: (id: string) => Recipe, id?: string) => {
+      const recipe = build(id ?? `${CUSTOM_RECIPE_PREFIX}${createId()}`);
+      await repository.saveCustomRecipe(recipe);
+      await refresh();
+      return recipe.id;
+    },
+    [repository, refresh],
+  );
+
+  const deleteCustomRecipe = useCallback(
+    async (id: string) => {
+      await repository.deleteCustomRecipe(id);
+      await refresh();
+    },
+    [repository, refresh],
+  );
+
   const restoreLog = useCallback(
-    async (fav: readonly string[], hist: readonly CookedEntry[], mode: 'replace' | 'merge', plan?: readonly MealPlanEntry[]) => {
-      await repository.restore(fav, hist, mode, plan);
+    async (
+      fav: readonly string[],
+      hist: readonly CookedEntry[],
+      mode: 'replace' | 'merge',
+      plan?: readonly MealPlanEntry[],
+      custom?: readonly Recipe[],
+      noteList?: readonly RecipeNote[],
+    ) => {
+      await repository.restore(fav, hist, mode, plan, custom, noteList);
       await refresh();
     },
     [repository, refresh],
@@ -150,10 +229,24 @@ export function RecipeLogProvider({ children }: PropsWithChildren) {
       planMeal,
       setMealServings,
       removeMeals,
+      notes,
+      setNote,
+      customRecipes,
+      allRecipes,
+      findRecipe,
+      saveCustomRecipe,
+      deleteCustomRecipe,
       restoreLog,
       clearLog,
     }),
     [
+      notes,
+      setNote,
+      customRecipes,
+      allRecipes,
+      findRecipe,
+      saveCustomRecipe,
+      deleteCustomRecipe,
       favorites,
       history,
       toggleFavorite,

@@ -1,19 +1,22 @@
-import { IMAGE_CREDITS } from '@/data/imageCredits';
+import { PHOTO_LIBRARY, type PhotoKey } from '@/data/photoLibrary';
 import type { ImageCredit } from '@/types/content';
 
-import { IMAGE_HEADERS } from './foodImages';
+import { IMAGE_HEADERS, libraryPhotoKey } from './foodImages';
 
 /**
  * Crédits des photos affichées. Les licences libres (CC BY, CC BY-SA) imposent de citer l’auteur
  * et la licence : on le fait sous chaque photo affichée en grand et dans « Crédits et licences ».
- *   - photos du catalogue : crédits embarqués (scripts/fetch-image-credits.mjs) ;
+ *   - photos de la photothèque intégrée : crédits embarqués (scripts/build-photo-library.mjs) ;
  *   - illustrations trouvées sur Wikipédia : crédits demandés à l’API au premier affichage ;
  *   - photos Open Food Facts : crédit global des contributeurs (CC BY-SA) ;
  *   - photos personnelles : rien à créditer.
  */
 
 export type PhotoSource =
-  { kind: 'wikimedia'; wiki: 'commons' | 'fr'; file: string } | { kind: 'openfoodfacts' } | { kind: 'none' };
+  | { kind: 'library'; key: PhotoKey }
+  | { kind: 'wikimedia'; wiki: 'commons' | 'fr'; file: string }
+  | { kind: 'openfoodfacts' }
+  | { kind: 'none' };
 
 export const OPEN_FOOD_FACTS_CREDIT: ImageCredit = {
   author: 'Contributeurs Open Food Facts',
@@ -35,6 +38,8 @@ function decode(segment: string): string {
 /** D’où vient une image, d’après son adresse. */
 export function photoSource(uri: string | null | undefined): PhotoSource {
   if (!uri) return { kind: 'none' };
+  const key = libraryPhotoKey(uri);
+  if (key) return { kind: 'library', key };
   const filePath = uri.match(/\/wiki\/Special:FilePath\/([^?#]+)/);
   if (filePath?.[1]) return { kind: 'wikimedia', wiki: 'commons', file: normalizeFile(decode(filePath[1])) };
   // upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Fichier.jpg/480px-Fichier.jpg (ou sans /thumb/)
@@ -52,10 +57,10 @@ export function filePageUrl(source: Extract<PhotoSource, { kind: 'wikimedia' }>)
   return `${host}/wiki/Fichier:${encodeURIComponent(source.file.replace(/ /g, '_'))}`;
 }
 
-/** Crédit connu sans réseau (catalogue embarqué ou Open Food Facts). */
+/** Crédit connu sans réseau (photothèque intégrée ou Open Food Facts). */
 export function knownCredit(source: PhotoSource): ImageCredit | null {
+  if (source.kind === 'library') return PHOTO_LIBRARY[source.key].credit;
   if (source.kind === 'openfoodfacts') return OPEN_FOOD_FACTS_CREDIT;
-  if (source.kind === 'wikimedia') return IMAGE_CREDITS[source.file] ?? null;
   return null;
 }
 

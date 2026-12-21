@@ -4,7 +4,7 @@
  * Après modification : UPDATE_PRIVACY=1 npx jest legal (le test vérifie que les deux concordent).
  */
 
-export const PRIVACY_UPDATED_AT = '30 novembre 2026';
+export const PRIVACY_UPDATED_AT = '11 décembre 2026';
 
 export interface PrivacySection {
   title: string;
@@ -37,7 +37,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
       },
       {
         label: 'Wikimedia (Wikipédia, Wikimedia Commons)',
-        text: 'uniquement le nom d’un produit ou d’une photo, pour afficher une illustration et son crédit. Désactivable dans Réglages → Apparence → « Illustrations automatiques ».',
+        text: 'uniquement le nom d’un produit ou d’une photo, pour illustrer un produit absent de la photothèque intégrée à l’app et afficher son crédit. Désactivable dans Réglages → Apparence → « Illustrations automatiques ».',
       },
     ],
   },

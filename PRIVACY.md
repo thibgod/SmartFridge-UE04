@@ -1,6 +1,6 @@
 # Politique de confidentialité — SmartFridge
 
-*Dernière mise à jour : 30 novembre 2026*
+*Dernière mise à jour : 11 décembre 2026*
 
 SmartFridge est une application anti-gaspillage qui fonctionne entièrement sur votre téléphone. Elle ne demande aucun compte et ne contient ni publicité, ni outil de mesure d’audience, ni traceur.
 
@@ -21,7 +21,7 @@ Vous pouvez exporter une sauvegarde (un fichier que vous enregistrez où vous le
 Pour vous aider à remplir une fiche ou l’illustrer, l’application peut contacter :
 
 - **Open Food Facts (base de données alimentaire libre)** : uniquement le code-barres scanné ou saisi, pour retrouver le nom, la photo et la catégorie du produit.
-- **Wikimedia (Wikipédia, Wikimedia Commons)** : uniquement le nom d’un produit ou d’une photo, pour afficher une illustration et son crédit. Désactivable dans Réglages → Apparence → « Illustrations automatiques ».
+- **Wikimedia (Wikipédia, Wikimedia Commons)** : uniquement le nom d’un produit ou d’une photo, pour illustrer un produit absent de la photothèque intégrée à l’app et afficher son crédit. Désactivable dans Réglages → Apparence → « Illustrations automatiques ».
 
 ## Lecture des codes-barres, tickets et dates
 

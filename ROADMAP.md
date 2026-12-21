@@ -6,7 +6,7 @@ Mise à jour au fil du développement. ✅ fait · 🔄 en cours · ⬜ à faire
 
 Inventaire frigo / congélateur / placard, scan code-barres (Open Food Facts), ticket de caisse et date lus
 sur le téléphone, photos personnelles, rappels locaux groupés par jour, widget iOS, liste de courses,
-38 recettes avec portions et mode cuisine, Bilan (score, impact CO₂, badges), utilisation partielle,
+45 recettes (et les vôtres) avec portions et mode cuisine, Bilan (score, impact CO₂, badges), utilisation partielle,
 sauvegarde / restauration, mode sombre, Android vérifié sur émulateur.
 
 ## Phase 1 — Finitions et frictions (qualité perçue)
@@ -45,11 +45,12 @@ sauvegarde / restauration, mode sombre, Android vérifié sur émulateur.
 - ✅ Formulaires d’ajout et de modification : bouton ✕ « Annuler » toujours visible (la feuille ouverte par un lien direct ou après un redémarrage ne pouvait pas être fermée)
 - ✅ Page Premium refaite : formules et prix visibles sans défiler, avantages en grille de deux colonnes, ✕ posé sur l’en-tête, message clair quand l’achat est indisponible, mentions légales raccourcies ; écran « 30 produits suivis » centré
 - ✅ Ajout : champ « Nombre de lots » (4 beurres d’un coup, chacun consommable à part, dans la limite des places libres de la version gratuite) ; quantité comprise aussi en toutes lettres (« 250 grammes », « 1 litre », « 2 kilos », « 50 centilitres »)
-- ✅ Mascotte : un petit frigo tourné vers la droite qui attend derrière la barre du bas et en sort pour parler dans une bulle de BD (contour encré, ombre décalée, pointe vers sa tête) ; bonjour une fois par jour avec le produit le plus pressé, réaction nommée quand un produit est consommé ou jeté avec « Annuler » dans la bulle (remplace le message du bas), répliques au toucher, 8 expressions (contente, amoureuse, clin d’œil, surprise, inquiète, endormie la nuit, fâchée si on la tapote trop vite) ; se cache quand la liste défile ou qu’une ligne est ouverte, ne s’anime que sur l’écran affiché
+- ✅ Mascotte : un petit frigo en images 3D (`assets/mascot/`, une par expression), tourné vers la droite, qui attend derrière la barre du bas et en sort pour parler dans une bulle de BD (contour encré, ombre décalée, pointe vers sa tête) ; bonjour une fois par jour avec le produit le plus pressé, réaction nommée quand un produit est consommé ou jeté avec « Annuler » dans la bulle (remplace le message du bas), répliques au toucher, 8 expressions (contente, amoureuse, clin d’œil, surprise, inquiète, endormie la nuit, fâchée si on la tapote trop vite) ; se cache quand la liste défile ou qu’une ligne est ouverte, ne s’anime que sur l’écran affiché
 
 ## Phase 5 — Mise en production
 
-- ✅ Crédits photo : auteur et licence de chaque photo Wikimedia sur les grandes photos et dans Réglages → « Crédits et licences » (93 photos, script `scripts/fetch-image-credits.mjs`) ; 6 photos sous GFDL seule remplacées par des photos CC / domaine public
+- ✅ Crédits photo : auteur et licence de chaque photo Wikimedia sur les grandes photos et dans Réglages → « Crédits et licences » (93 photos) ; 6 photos sous GFDL seule remplacées par des photos CC / domaine public
+- ✅ Photothèque intégrée (déc. 2026) : 102 photos appétissantes choisies une à une sur Openverse (CC0 surtout : rawpixel, StockSnap, WordPress Photos ; quelques Flickr CC BY / BY-SA) remplacent les photos Wikimedia, inégales et souvent peu engageantes ; embarquées en WebP 4:3 (4,2 Mo), sans réseau, même hors ligne. Wikipédia ne sert plus qu’aux produits absents du catalogue. Script `scripts/build-photo-library.mjs`
 - ✅ Politique de confidentialité à jour (photos de produits, lecture des dates, widget, ML Kit sur Android), lisible dans l’app et identique à PRIVACY.md (vérifié par un test)
 - ✅ Écran de secours en cas de plantage (« Réessayer », « Retour à l’accueil »), au lieu d’une page blanche
 - ✅ Mode bêta piloté par le profil EAS (`beta` pour TestFlight, `production` pour les stores)
@@ -106,6 +107,7 @@ sauvegarde / restauration, mode sombre, Android vérifié sur émulateur.
 - ✅ Présentation (onboarding) : fond d’ambiance, carte des points en verre, « Continuer » / « Activer les rappels » en verre teinté, « Passer » en capsule de verre
 - ✅ Fiche badge : bouton « Fermer » en verre (la médaille et sa gravure ne changent pas)
 - ⬜ Essai sur iPhone (iOS 26 et iOS 18) et sur Android (12+ et plus ancien)
+- ⬜ Installation sur iPhone depuis Windows avec xtool : guide `INSTALL-IPHONE-WINDOWS.md` et `scripts/build-ipa-xtool.sh` prêts, à valider sur un vrai PC
 
 ## Phase 10 — Bilan juste et courses intelligentes
 
@@ -165,6 +167,20 @@ achetés au moins deux fois et absents du frigo, sans quantité ni rythme.
   ingrédients manquants de tous les repas (quantités additionnées, sans ce qui est au frigo ou déjà sur la liste) ;
   table `meal_plan` (migration v9), sauvegardes v5, repas passés depuis plus d’une semaine effacés au lancement ;
   recettes Premium verrouillées comme ailleurs. Logique dans `src/features/recipes/mealPlan.ts`
+- ✅ Recettes améliorées (déc. 2026) :
+  - **Mes recettes** : créer, modifier et supprimer ses propres recettes (ingrédients et étapes une ligne à la fois,
+    quantités lues automatiquement), classées anti-gaspi comme les autres, jamais verrouillées ; table `custom_recipes`
+    (migration v10), sauvegardes v6 (`src/features/recipes/customRecipes.ts`)
+  - **Votre avis** : note en étoiles et mémo personnel sur chaque recette (fiche et fin du mode cuisine), note
+    affichée sur les vignettes ; table `recipe_notes` (migration v10)
+  - **Remplacements** : sous un ingrédient manquant, ce qu’on peut mettre à la place, ce qu’on a au frigo d’abord
+    (« crème → yaourt nature (vous en avez) ») ; `src/data/substitutions.ts`
+  - **Mode cuisine** : plusieurs minuteurs (3 au plus) qui sonnent aussi app fermée (notification locale), lecture
+    des étapes à voix haute (`expo-speech`, sur le téléphone), quantités de l’étape affichées sous le texte
+  - **Partage** d’une recette en texte (portions choisies) ; filtres « Il manque 1 ingrédient », Sans four, Enfants,
+    Se congèle, Mes recettes
+  - **7 nouvelles recettes** (45 en tout) : dahl, risotto, tarte fine, nouilles sautées, tortilla, pommes de terre
+    farcies, pancakes à la banane, avec photos libres ; restent réservées à Premium (15 gratuites, inchangé)
 - ✅ Fonctions pures testées dans `src/features/shopping/`, sans aucun appel réseau (règle « 100 % local »)
 
 Sources : [ADEME, réduire le gaspillage alimentaire](https://agirpourlatransition.ademe.fr/particuliers/reduire-dechets/eviter-gaspillage/reduire-gaspillage-alimentaire),

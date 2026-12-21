@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PhotoCredit } from '@/components/PhotoCredit';
 import { TIP_IMAGES } from '@/data/foodImages';
 import { useCatalogImage } from '@/features/images/ImagesProvider';
-import { IMAGE_HEADERS } from '@/services/images/foodImages';
+import { imageSourceFor } from '@/services/images/foodImages';
 import { fontSize, makeStyles, radius, spacing, useTheme } from '@/theme';
 import type { Tip } from '@/types/content';
 
@@ -37,25 +37,23 @@ export function tipTone(tone: Tip['tone'], isDark: boolean): { fg: string; bg: s
 export function TipImage({
   tip,
   style,
-  width = 600,
   creditBottom,
 }: {
   tip: Tip;
   style?: object;
-  width?: number;
   /** Affiche le crédit de la photo (affichage en grand), à cette distance du bas. */
   creditBottom?: number;
 }) {
   const { isDark } = useTheme();
   const tone = tipTone(tip.tone, isDark);
-  const uri = useCatalogImage(TIP_IMAGES[tip.id], width);
+  const uri = useCatalogImage(TIP_IMAGES[tip.id]);
   const [failed, setFailed] = useState(false);
   return (
     <View style={[styles.frame, { backgroundColor: tone.bg }, style]}>
       <Ionicons name={tip.icon} size={36} color={tone.fg} />
       {uri && !failed ? (
         <Image
-          source={{ uri, headers: IMAGE_HEADERS }}
+          source={imageSourceFor(uri)}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           cachePolicy="disk"
@@ -82,7 +80,7 @@ function TipTileComponent({ tip, width }: { tip: Tip; width: number }) {
       style={({ pressed }) => [tileStyles.card, { width }, pressed && tileStyles.pressed]}
     >
       <View>
-        <TipImage tip={tip} style={{ height: width * 0.62 }} width={400} />
+        <TipImage tip={tip} style={{ height: width * 0.62 }} />
         <LinearGradient colors={['transparent', 'rgba(0,0,0,0.25)']} style={tileStyles.shade} pointerEvents="none" />
         <View style={[tileStyles.icon, { backgroundColor: tone.bg }]}>
           <Ionicons name={tip.icon} size={16} color={tone.fg} />

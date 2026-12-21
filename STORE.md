@@ -39,7 +39,7 @@ VOYEZ CE QUI PRESSE
 
 CUISINEZ CE QUI DOIT L’ÊTRE
 • « Idée pour ce soir » : la recette qui sauve le plus de produits urgents.
-• 38 recettes anti-gaspi avec portions ajustables et mode cuisine pas à pas, minuteurs compris.
+• 45 recettes anti-gaspi avec portions ajustables et mode cuisine pas à pas (minuteurs, lecture à voix haute), et vos propres recettes.
 • Les ingrédients manquants vont dans la liste de courses en un toucher.
 
 FAITES VOS COURSES SANS DOUBLON
@@ -144,8 +144,8 @@ d’état à 9:41 (`xcrun simctl status_bar … override --time 09:41`).
 ## Avant d’envoyer une version aux stores
 
 1. `npx tsc --noEmit`, `npx expo lint`, `npx jest`, `npx expo-doctor` : tout doit passer.
-2. Après un ajout de photo dans `src/data/foodImages.ts` : `node scripts/fetch-image-credits.mjs`
-   (le script refuse les photos sans licence libre utilisable).
+2. Après un ajout de photo (`assets/photos/<clé>.webp` + crédit dans `assets/photos/sources.json`) :
+   `node scripts/build-photo-library.mjs` (le script refuse les photos sans crédit ni licence libre).
 3. Après une modification de la politique : `UPDATE_PRIVACY=1 npx jest legal`, puis republier PRIVACY.md.
 4. Version des stores : `npx eas-cli@latest build --profile production` (sans mention « bêta ») ;
    TestFlight / test interne : profil `beta`.

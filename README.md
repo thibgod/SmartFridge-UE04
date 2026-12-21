@@ -10,7 +10,7 @@ au frigo, au congélateur et au placard, et l’application prévient avant la d
 
 | Élément | Emplacement |
 | --- | --- |
-| Diagramme de cas d’utilisation | [docs/analyse/cas-utilisation.png](docs/analyse/cas-utilisation.png) (aussi en PDF et SVG) |
+| Diagramme de cas d’utilisation | [docs/analyse/cas-utilisation.png](docs/analyse/cas-utilisation.png) (aussi en PDF) |
 | Diagramme d’activité « Ajouter un produit » | [docs/analyse/activite-ajouter-produit.png](docs/analyse/activite-ajouter-produit.png) |
 | Diagramme d’activité « Envoyer les rappels de péremption » | [docs/analyse/activite-rappels.png](docs/analyse/activite-rappels.png) |
 | Diagramme d’activité « Photographier un ticket de caisse » | [docs/analyse/activite-ticket.png](docs/analyse/activite-ticket.png) |
@@ -23,7 +23,7 @@ au frigo, au congélateur et au placard, et l’application prévient avant la d
 | Tests automatiques (Jest) | [src/__tests__/](src/__tests__/) |
 | Captures d’écran de l’application | [store/](store/) |
 
-Les diagrammes suivent les cours « UML · Cours pratique » (cas d’utilisation, diagrammes d’activité, de classes et de séquence). Chaque diagramme existe aussi en PDF et en SVG.
+Les diagrammes suivent les cours « UML · Cours pratique » (cas d’utilisation, diagrammes d’activité, de classes et de séquence). Chaque diagramme existe aussi en PDF.
 
 ## Lancer l’application (facultatif)
 
@@ -91,7 +91,7 @@ rappels locaux avant péremption, statistiques d’économies et recettes anti-g
 - **Bilan** par période : score anti-gaspi (anneau animé), indicateurs avec évolution par rapport à la période
   précédente, conseil personnalisé (produit jeté à répétition), graphique 6 mois en produits ou en euros,
   catégories les plus jetées, historique filtrable et paginé.
-- **Recettes** : 38 recettes anti-gaspi illustrées (plats, desserts, soupes, bases maison), avec ingrédients
+- **Recettes** : 45 recettes anti-gaspi illustrées (plats, desserts, soupes, bases maison) et vos propres recettes, avec ingrédients
   structurés et **portions ajustables** (quantités recalculées et arrondies : « 1 ½ œuf », « 130 g de farine »).
   Chaque ingrédient indique le produit du frigo qui convient (« Vous avez : Lait demi écrémé »). Classement selon
   les produits urgents et la part d’ingrédients déjà disponibles ; sections « À cuisiner en priorité »,

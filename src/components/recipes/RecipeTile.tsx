@@ -17,10 +17,12 @@ interface RecipeTileProps {
   caption?: string;
   highlight?: boolean;
   favorite?: boolean;
+  /** Note personnelle (1 à 5 étoiles). */
+  rating?: number;
 }
 
 /** Carte recette visuelle : photo plein cadre, titre posé sur un dégradé lisible. */
-function RecipeTileComponent({ recipe, width, caption, highlight = false, favorite = false }: RecipeTileProps) {
+function RecipeTileComponent({ recipe, width, caption, highlight = false, favorite = false, rating }: RecipeTileProps) {
   const styles = useStyles();
   // Recette Premium : un cadenas l’indique, la fiche reste consultable.
   const locked = isRecipeLocked(recipe.id, usePremium().isPremium);
@@ -28,7 +30,7 @@ function RecipeTileComponent({ recipe, width, caption, highlight = false, favori
     <Pressable
       onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${recipe.title}, ${recipe.durationMinutes} minutes${locked ? ', recette Premium' : ''}${caption ? `. ${caption}` : ''}`}
+      accessibilityLabel={`${recipe.title}, ${recipe.durationMinutes} minutes${rating ? `, noté ${rating} sur 5` : ''}${locked ? ', recette Premium' : ''}${caption ? `. ${caption}` : ''}`}
       style={({ pressed }) => [styles.card, { width }, pressed && styles.pressed]}
     >
       <RecipeImage recipe={recipe} style={[styles.image, { height: width * 0.72 }]} />
@@ -38,6 +40,18 @@ function RecipeTileComponent({ recipe, width, caption, highlight = false, favori
           <Ionicons name="time-outline" size={12} color="#FFFFFF" />
           <Text style={styles.badgeText}>{recipe.durationMinutes} min</Text>
         </View>
+        {rating ? (
+          <View style={styles.badge}>
+            <Ionicons name="star" size={12} color="#FFFFFF" />
+            <Text style={styles.badgeText}>{rating}</Text>
+          </View>
+        ) : null}
+        {recipe.custom ? (
+          <View style={styles.badge}>
+            <Ionicons name="create-outline" size={12} color="#FFFFFF" />
+            <Text style={styles.badgeText}>Perso</Text>
+          </View>
+        ) : null}
         {highlight ? (
           <View style={[styles.badge, styles.badgeUrgent]}>
             <Ionicons name="flash" size={12} color="#1B1300" />

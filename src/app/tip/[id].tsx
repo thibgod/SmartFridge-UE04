@@ -40,7 +40,7 @@ export default function TipScreen() {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}>
         <View style={styles.hero}>
-          <TipImage tip={tip} style={styles.heroImage} width={800} creditBottom={CREDIT_BOTTOM} />
+          <TipImage tip={tip} style={styles.heroImage} creditBottom={CREDIT_BOTTOM} />
           <LinearGradient colors={['rgba(0,0,0,0.35)', 'transparent']} style={styles.heroShade} pointerEvents="none" />
           {/* Bouton en verre posé sur la photo. */}
           <GlassButton

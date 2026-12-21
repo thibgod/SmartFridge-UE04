@@ -2,6 +2,8 @@
 
 Méthode gratuite : ton identifiant Apple habituel suffit, sans compte développeur payant.
 
+Pas de Mac ? Voir [INSTALL-IPHONE-WINDOWS.md](INSTALL-IPHONE-WINDOWS.md) (Windows, avec xtool).
+
 **Limites d’Apple pour les comptes gratuits**
 - L’app fonctionne **7 jours**, puis il faut la réinstaller (rebrancher et relancer la commande, tes données restent).
 - Uniquement sur **tes propres appareils** branchés au Mac. Pour tes amis, il faut le compte payant et TestFlight

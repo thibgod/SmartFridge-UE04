@@ -1,3 +1,9 @@
+/// <reference types="node" />
+
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { PHOTO_LIBRARY } from '@/data/photoLibrary';
 import { planFreeze, planOpen, planThaw } from '@/features/products/smartActions';
 import { ingredientInStock, productsForRecipe } from '@/features/recipes/recipeMatching';
 import { niceMax } from '@/utils/chart';
@@ -5,6 +11,8 @@ import { RECIPES } from '@/data/recipes';
 import { buildHeadline } from '@/hooks/useInventory';
 import {
   findCatalogImage,
+  imageSourceFor,
+  libraryPhotoKey,
   imageCacheKey,
   isFoodDescription,
   isRelevantPage,
@@ -60,12 +68,27 @@ describe('gestes anti-gaspi', () => {
 });
 
 describe('illustrations', () => {
-  it('trouve les aliments courants dans le catalogue vérifié', () => {
-    expect(findCatalogImage('Bananes bio')).toContain('Banana_on_black_background.jpg');
-    expect(findCatalogImage('Blancs de poulet')).toContain('Raw%20chicken%20slices.jpg');
-    expect(findCatalogImage('Pommes de terre')).toContain('Patates.jpg');
-    expect(findCatalogImage('Pommes Golden')).toContain('Red%20Apple.jpg');
+  it('trouve les aliments courants dans la photothèque intégrée', () => {
+    expect(findCatalogImage('Bananes bio')).toBe('photo:banane');
+    expect(findCatalogImage('Blancs de poulet')).toBe('photo:poulet');
+    expect(findCatalogImage('Pommes de terre')).toBe('photo:pomme-de-terre');
+    expect(findCatalogImage('Courgettes')).toBe('photo:courgette');
+    expect(findCatalogImage('Pommes Golden')).toBe('photo:pomme');
     expect(findCatalogImage('Produit mystère')).toBeNull();
+  });
+
+  it('affiche une photo embarquée sans requête, et une adresse distante avec l’en-tête Wikimedia', () => {
+    expect(libraryPhotoKey('photo:courgette')).toBe('courgette');
+    expect(libraryPhotoKey('photo:inconnue')).toBeNull();
+    expect(libraryPhotoKey('https://example.org/photo:courgette')).toBeNull();
+    expect(imageSourceFor('photo:courgette')).toBe(PHOTO_LIBRARY.courgette.asset);
+    expect(imageSourceFor('https://upload.wikimedia.org/a.jpg')).toMatchObject({ uri: 'https://upload.wikimedia.org/a.jpg' });
+  });
+
+  it('a un fichier WebP pour chaque photo de la photothèque', () => {
+    for (const key of Object.keys(PHOTO_LIBRARY)) {
+      expect(existsSync(join(__dirname, '../../assets/photos', `${key}.webp`))).toBe(true);
+    }
   });
 
   it('normalise la clé de cache', () => {

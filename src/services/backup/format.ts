@@ -4,8 +4,10 @@ import type { Product, ProductCategory, ProductLocation, ProductStatus } from '@
 import { MAIN_PLACE, normalizePlaceName, PLACE_ICONS, PLACE_NAME_MAX_LENGTH, type Place } from '@/features/places/places';
 import type { AppSettings } from '@/types/settings';
 import { RECIPES } from '@/data/recipes';
+import { parseCustomRecipe, parseRecipeNote } from '@/features/recipes/customRecipes';
 import { parseMealPlanEntry } from '@/features/recipes/mealPlan';
-import type { CookedEntry, MealPlanEntry } from '@/types/recipeLog';
+import type { Recipe } from '@/types/content';
+import type { CookedEntry, MealPlanEntry, RecipeNote } from '@/types/recipeLog';
 import type { ShoppingItem } from '@/types/shopping';
 import { isValidLocalDate } from '@/utils/date';
 import { isLocalPhoto } from '@/utils/photo';
@@ -18,10 +20,11 @@ import { isValidRemaining } from '@/utils/remaining';
  */
 export const BACKUP_FORMAT = 'smartfridge-backup';
 /**
- * v2 : liste de courses ; v3 : recettes favorites et historique ; v4 : lieux ; v5 : planning des repas.
+ * v2 : liste de courses ; v3 : recettes favorites et historique ; v4 : lieux ; v5 : planning des repas ;
+ * v6 : recettes perso et avis sur les recettes.
  * Les anciennes versions restent lisibles.
  */
-export const BACKUP_VERSION = 5;
+export const BACKUP_VERSION = 6;
 
 /**
  * Restent propres à chaque téléphone : l’état d’interface (présentation vue, astuce comprise) et tout
@@ -56,6 +59,8 @@ export interface BackupFile {
   recipeHistory: CookedEntry[];
   places: Place[];
   mealPlan: MealPlanEntry[];
+  customRecipes: Recipe[];
+  recipeNotes: RecipeNote[];
 }
 
 /** Données facultatives d’une sauvegarde, au-delà des produits et réglages. */
@@ -65,6 +70,8 @@ export interface BackupExtras {
   recipeHistory?: readonly CookedEntry[];
   places?: readonly Place[];
   mealPlan?: readonly MealPlanEntry[];
+  customRecipes?: readonly Recipe[];
+  recipeNotes?: readonly RecipeNote[];
 }
 
 export interface ParsedBackup {
@@ -75,6 +82,8 @@ export interface ParsedBackup {
   recipeHistory: CookedEntry[];
   places: Place[];
   mealPlan: MealPlanEntry[];
+  customRecipes: Recipe[];
+  recipeNotes: RecipeNote[];
   /** Entrées illisibles ignorées. */
   skipped: number;
   exportedAt: string | null;
@@ -100,6 +109,8 @@ export function buildBackup(
     recipeHistory: [...(extras.recipeHistory ?? [])],
     places: [...(extras.places ?? [])],
     mealPlan: [...(extras.mealPlan ?? [])],
+    customRecipes: [...(extras.customRecipes ?? [])],
+    recipeNotes: [...(extras.recipeNotes ?? [])],
   };
 }
 
@@ -237,7 +248,19 @@ export function parseBackup(text: string): ParsedBackup {
     });
   }
 
-  const recipeIds = new Set(RECIPES.map((recipe) => recipe.id));
+  const customRecipes: Recipe[] = [];
+  for (const raw of Array.isArray(backup.customRecipes) ? backup.customRecipes : []) {
+    const recipe = parseCustomRecipe(raw);
+    if (recipe && !customRecipes.some((r) => r.id === recipe.id)) customRecipes.push(recipe);
+  }
+  const recipeNotes: RecipeNote[] = [];
+  for (const raw of Array.isArray(backup.recipeNotes) ? backup.recipeNotes : []) {
+    const note = parseRecipeNote(raw);
+    if (note && !recipeNotes.some((n) => n.recipeId === note.recipeId)) recipeNotes.push(note);
+  }
+
+  // Les repas prévus d’une recette perso restent valables si la recette est dans la sauvegarde.
+  const recipeIds = new Set([...RECIPES, ...customRecipes].map((recipe) => recipe.id));
   const mealPlan: MealPlanEntry[] = [];
   for (const raw of Array.isArray(backup.mealPlan) ? backup.mealPlan : []) {
     const entry = parseMealPlanEntry(raw, recipeIds);
@@ -252,6 +275,8 @@ export function parseBackup(text: string): ParsedBackup {
     recipeHistory,
     places,
     mealPlan,
+    customRecipes,
+    recipeNotes,
     skipped,
     exportedAt: isIsoDate(backup.exportedAt) ? backup.exportedAt : null,
   };

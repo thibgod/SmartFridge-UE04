@@ -7,42 +7,30 @@ import Animated from 'react-native-reanimated';
 import { EmptyState } from '@/components/EmptyState';
 import { RecipeTile } from '@/components/recipes/RecipeTile';
 import { SearchBar } from '@/components/SearchBar';
+import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { GlassHeader, useGlassScroll } from '@/components/glass';
 import { ScreenHeader, SectionTitle } from '@/components/ui/Screen';
-import { RECIPES } from '@/data/recipes';
 import { usePlaceProducts } from '@/features/places/usePlaceProducts';
 import { upcomingMeals } from '@/features/recipes/mealPlan';
 import { recipeMatchesQuery } from '@/features/recipes/recipeIngredients';
 import { useRecipeLog } from '@/features/recipes/RecipeLogProvider';
+import { isAlmostReady, isReady, matchesRecipeFilter, RECIPE_FILTERS, type RecipeFilter } from '@/features/recipes/recipeFilters';
 import { pickPriorityRecipes, rankRecipes, type RecipeMatch } from '@/features/recipes/recipeMatching';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { useLayout } from '@/hooks/useLayout';
 import { useToday } from '@/hooks/useToday';
 import { CHROME_FONT_SCALE, fontSize, makeStyles, MIN_TOUCH, PRESSED, radius, spacing, useTheme } from '@/theme';
-import type { IconName } from '@/types/content';
 import { parseLocalDate } from '@/utils/date';
 import { pluralize } from '@/utils/text';
 
-type RecipeFilter = 'all' | 'ready' | 'stock' | 'favorites' | 'quick' | 'vegetarien' | 'dessert';
-
-const FILTERS: readonly { value: RecipeFilter; label: string; icon?: IconName }[] = [
-  { value: 'all', label: 'Toutes' },
-  { value: 'ready', label: 'Prêtes', icon: 'checkmark-done' },
-  { value: 'stock', label: 'Avec mes produits' },
-  { value: 'favorites', label: 'Favoris', icon: 'heart' },
-  { value: 'quick', label: '≤ 20 min', icon: 'time-outline' },
-  { value: 'vegetarien', label: 'Végé', icon: 'leaf-outline' },
-  { value: 'dessert', label: 'Desserts', icon: 'ice-cream-outline' },
-];
-
 const MAX_SUGGESTIONS = 3;
-/** « Prête » : tous les ingrédients indispensables sont dans le frigo. */
-const isReady = (match: RecipeMatch) => match.coverage.total > 0 && match.coverage.have === match.coverage.total;
 
 const matchCaption = (match: RecipeMatch): string | undefined => {
   if (match.urgentProducts.length > 0) return `Utilise : ${match.urgentProducts.map((p) => p.name).join(', ')}`;
   if (isReady(match)) return 'Tout est dans votre frigo';
+  const [lacking] = match.coverage.missing;
+  if (isAlmostReady(match) && lacking) return `Il manque : ${lacking.one ?? lacking.name}`;
   const { have, total } = match.coverage;
   return have > 0 ? `${have}/${total} ingrédients en stock` : undefined;
 };
@@ -52,7 +40,7 @@ export default function RecipesScreen() {
   const { colors } = useTheme();
   // Recettes choisies d’après le lieu affiché : on cuisine avec ce qu’on a sous la main.
   const activeProducts = usePlaceProducts();
-  const { favorites, history, mealPlan } = useRecipeLog();
+  const { favorites, history, mealPlan, allRecipes, notes } = useRecipeLog();
   const threshold = useSettings().settings.urgentThresholdDays;
   const today = useToday();
   // Grille : colonne large, plus de recettes par ligne sur tablette.
@@ -62,8 +50,8 @@ export default function RecipesScreen() {
   const [query, setQuery] = useState('');
 
   const ranked = useMemo(
-    () => rankRecipes(RECIPES, activeProducts, parseLocalDate(today), threshold),
-    [activeProducts, today, threshold],
+    () => rankRecipes(allRecipes, activeProducts, parseLocalDate(today), threshold),
+    [allRecipes, activeProducts, today, threshold],
   );
   const suggestions = useMemo(() => pickPriorityRecipes(ranked, MAX_SUGGESTIONS), [ranked]);
   const ready = useMemo(
@@ -75,27 +63,13 @@ export default function RecipesScreen() {
     return ids.map((id) => ranked.find((match) => match.recipe.id === id)).filter((m): m is RecipeMatch => !!m);
   }, [history, ranked]);
 
+  const customCount = allRecipes.filter((recipe) => recipe.custom).length;
   const plannedCount = useMemo(() => upcomingMeals(mealPlan, today).length, [mealPlan, today]);
 
   const searching = query.trim() !== '';
-  const visible = ranked.filter((match) => {
-    if (!recipeMatchesQuery(match.recipe, query)) return false;
-    switch (filter) {
-      case 'ready':
-        return isReady(match);
-      case 'stock':
-        return match.coverage.have > 0 || match.urgentProducts.length + match.otherProducts.length > 0;
-      case 'favorites':
-        return favorites.has(match.recipe.id);
-      case 'quick':
-        return match.recipe.durationMinutes <= 20;
-      case 'vegetarien':
-      case 'dessert':
-        return match.recipe.tags.includes(filter);
-      default:
-        return true;
-    }
-  });
+  const visible = ranked.filter(
+    (match) => recipeMatchesQuery(match.recipe, query) && matchesRecipeFilter(match, filter, favorites),
+  );
 
   const innerWidth = contentWidth - spacing.lg * 2;
   const tileWidth = (innerWidth - spacing.md * (columns - 1)) / columns;
@@ -118,6 +92,7 @@ export default function RecipesScreen() {
           caption={matchCaption(match)}
           highlight={highlight}
           favorite={favorites.has(match.recipe.id)}
+          rating={notes.get(match.recipe.id)?.rating}
         />
       ))}
     </ScrollView>
@@ -132,7 +107,7 @@ export default function RecipesScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        <ScreenHeader title="Recettes" subtitle={`${RECIPES.length} idées simples pour cuisiner ce qui doit l’être.`} />
+        <ScreenHeader title="Recettes" subtitle={`${allRecipes.length} idées simples pour cuisiner ce qui doit l’être.`} />
         <SearchBar value={query} onChangeText={setQuery} placeholder="Rechercher une recette ou un ingrédient" />
 
         {!searching ? (
@@ -159,6 +134,13 @@ export default function RecipesScreen() {
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
+            <Button
+              label={customCount > 0 ? `Créer une recette · ${customCount} à vous` : 'Créer ma propre recette'}
+              icon="add-circle-outline"
+              variant="ghost"
+              style={styles.create}
+              onPress={() => router.push('/recipe/new')}
+            />
 
             {suggestions.length > 0 ? (
               <>
@@ -196,7 +178,7 @@ export default function RecipesScreen() {
           contentContainerStyle={styles.filters}
           keyboardShouldPersistTaps="handled"
         >
-          {FILTERS.map((f) => (
+          {RECIPE_FILTERS.map((f) => (
             <Chip
               key={f.value}
               size="sm"
@@ -211,12 +193,14 @@ export default function RecipesScreen() {
         {visible.length === 0 ? (
           <EmptyState
             compact
-            icon={filter === 'favorites' ? 'heart-outline' : 'restaurant-outline'}
-            title={filter === 'favorites' ? 'Aucun favori' : 'Aucune recette'}
+            icon={filter === 'favorites' ? 'heart-outline' : filter === 'mine' ? 'create-outline' : 'restaurant-outline'}
+            title={filter === 'favorites' ? 'Aucun favori' : filter === 'mine' ? 'Aucune recette perso' : 'Aucune recette'}
             message={
               filter === 'favorites'
                 ? 'Touchez le cœur d’une recette pour la retrouver ici.'
-                : 'Aucune recette ne correspond pour l’instant. Essayez un autre filtre ou un autre mot.'
+                : filter === 'mine'
+                  ? 'Créez votre première recette avec le bouton « Créer ma propre recette » : elle profitera du classement anti-gaspi comme les autres.'
+                  : 'Aucune recette ne correspond pour l’instant. Essayez un autre filtre ou un autre mot.'
             }
           />
         ) : (
@@ -228,6 +212,7 @@ export default function RecipesScreen() {
                 width={tileWidth}
                 caption={matchCaption(match)}
                 favorite={favorites.has(match.recipe.id)}
+                rating={notes.get(match.recipe.id)?.rating}
               />
             ))}
           </View>
@@ -261,6 +246,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   weekTitle: { fontSize: fontSize.bodyLarge, fontWeight: '700', color: colors.text },
   weekText: { fontSize: fontSize.caption, color: colors.textMuted, lineHeight: 18 },
+  create: { marginTop: spacing.xs },
   carousel: { gap: spacing.md, paddingRight: spacing.lg, paddingVertical: spacing.xs },
   info: { backgroundColor: colors.primarySoft, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.lg },
   infoText: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },

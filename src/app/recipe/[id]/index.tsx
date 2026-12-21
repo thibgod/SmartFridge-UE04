@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Share, Text, View } from 'react-native';
 import Animated, { useAnimatedRef, useAnimatedStyle, useScrollOffset } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,16 +10,17 @@ import { EmptyState } from '@/components/EmptyState';
 import { ExpiryBadge } from '@/components/ExpiryBadge';
 import { FoodImage } from '@/components/FoodImage';
 import { RecipeImage } from '@/components/recipes/RecipeImage';
+import { RecipeReview } from '@/components/recipes/RecipeReview';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Button } from '@/components/ui/Button';
 import { GlassButton, GlassHeader } from '@/components/glass';
 import { RECIPE_TAGS } from '@/constants/recipes';
-import { RECIPES } from '@/data/recipes';
 import { useToast } from '@/features/feedback/ToastProvider';
 import { isRecipeLocked } from '@/features/premium/limits';
 import { usePremium } from '@/features/premium/PremiumProvider';
 import { usePlaceProducts } from '@/features/places/usePlaceProducts';
-import { formatIngredient, matchIngredient } from '@/features/recipes/recipeIngredients';
+import { formatIngredient, matchIngredient, substitutesFor } from '@/features/recipes/recipeIngredients';
+import { formatRecipeForSharing } from '@/features/recipes/recipeShare';
 import { useCookRecipe } from '@/features/recipes/useCookRecipe';
 import { useRecipeLog } from '@/features/recipes/RecipeLogProvider';
 import { missingIngredients } from '@/features/shopping/shoppingLogic';
@@ -36,7 +37,7 @@ import { goBack } from '@/utils/navigation';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const recipe = RECIPES.find((r) => r.id === id);
+  const recipe = useRecipeLog().findRecipe(id);
   if (!recipe) {
     return (
       <EmptyState
@@ -65,7 +66,7 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
     return { transform: [{ translateY: y * 0.35 }] };
   });
   const { items: shoppingItems, addItems } = useShopping();
-  const { favorites, toggleFavorite, statsFor } = useRecipeLog();
+  const { favorites, toggleFavorite, statsFor, deleteCustomRecipe } = useRecipeLog();
   const { showToast } = useToast();
   const { usable, selected, toggle, cooked, threshold } = useCookRecipe(recipe);
   const { isPremium, showPaywall } = usePremium();
@@ -86,6 +87,8 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
     formatted: formatIngredient(ingredient, servings, recipe.servings),
     product: matchIngredient(ingredient, fresh),
   }));
+  // Ingrédient manquant : ce qu’on peut mettre à la place, ce qui est déjà dans le frigo d’abord.
+  const substitutes = (ingredient: (typeof rows)[number]['ingredient']) => substitutesFor(ingredient, fresh).slice(0, 3);
   const required = rows.filter((row) => !row.ingredient.optional);
   const stockCount = required.filter((row) => row.product).length;
   const missing = useMemo(
@@ -114,6 +117,29 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
     }
   };
 
+  const confirmDelete = () => {
+    Alert.alert(
+      'Supprimer la recette ?',
+      `« ${recipe.title} » sera retirée de vos recettes, de vos favoris et de votre semaine.`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Supprimer',
+          style: 'destructive',
+          onPress: () => {
+            deleteCustomRecipe(recipe.id)
+              .then(() => {
+                haptics.success();
+                goBack();
+                showToast({ tone: 'success', message: 'Recette supprimée.' });
+              })
+              .catch(fail);
+          },
+        },
+      ],
+    );
+  };
+
   const markCooked = async () => {
     try {
       const saved = await cooked();
@@ -135,7 +161,7 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
       <Animated.ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl * 3 }}>
         <View style={styles.hero}>
           <Animated.View style={heroStyle}>
-            <RecipeImage recipe={recipe} style={styles.heroImage} width={800} creditBottom={CREDIT_BOTTOM} />
+            <RecipeImage recipe={recipe} style={styles.heroImage} creditBottom={CREDIT_BOTTOM} />
           </Animated.View>
           <LinearGradient colors={['rgba(0,0,0,0.35)', 'transparent']} style={styles.heroShade} pointerEvents="none" />
         </View>
@@ -184,6 +210,14 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
                     {ingredient.optional ? <Text style={styles.optionalTag}> · facultatif</Text> : null}
                   </Text>
                   {product ? <Text style={styles.stock}>Vous avez : {product.name}</Text> : null}
+                  {!product && !ingredient.optional && substitutes(ingredient).length > 0 ? (
+                    <Text style={styles.substitute}>
+                      Ou bien :{' '}
+                      {substitutes(ingredient)
+                        .map((sub) => `${sub.name}${sub.product ? ' (vous en avez)' : ''}${sub.note ? ` – ${sub.note}` : ''}`)
+                        .join(' · ')}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             ))}
@@ -294,6 +328,21 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
               <Text style={styles.tipText}>{recipe.tip}</Text>
             </View>
           ) : null}
+
+          <RecipeReview recipeId={recipe.id} />
+
+          {recipe.custom ? (
+            <View style={styles.customActions}>
+              <Button
+                label="Modifier la recette"
+                icon="create-outline"
+                variant="tonal"
+                style={styles.flex}
+                onPress={() => router.push({ pathname: '/recipe/[id]/edit', params: { id: recipe.id } })}
+              />
+              <Button label="Supprimer" icon="trash-outline" variant="ghost" onPress={confirmDelete} />
+            </View>
+          ) : null}
         </View>
       </Animated.ScrollView>
 
@@ -310,6 +359,12 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
               iconOnly
               label={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
               onPress={onFavorite}
+            />
+            <GlassButton
+              icon="share-outline"
+              iconOnly
+              label="Partager la recette"
+              onPress={() => void Share.share({ message: formatRecipeForSharing(recipe, servings) }).catch(() => undefined)}
             />
             <GlassButton icon="close" iconOnly label="Fermer" onPress={goBack} />
           </>
@@ -456,6 +511,8 @@ const useStyles = makeStyles(({ colors }) => ({
   optional: { color: colors.textMuted },
   optionalTag: { fontSize: fontSize.caption, color: colors.textSubtle },
   stock: { fontSize: fontSize.caption, fontWeight: '700', color: colors.success, marginTop: 2 },
+  substitute: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
+  customActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
   basics: { fontSize: fontSize.caption, color: colors.textSubtle, marginTop: spacing.sm, marginHorizontal: spacing.xs },
   block: { marginTop: spacing.md },
   notice: {

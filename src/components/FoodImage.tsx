@@ -6,7 +6,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { PhotoCredit } from '@/components/PhotoCredit';
 import { CATEGORIES, categoryTone } from '@/constants/catalog';
 import { useFoodImage } from '@/features/images/ImagesProvider';
-import { IMAGE_HEADERS } from '@/services/images/foodImages';
+import { imageSourceFor } from '@/services/images/foodImages';
 import { resolvePhotoUri } from '@/services/photos';
 import { useTheme } from '@/theme';
 import type { ProductCategory } from '@/types/product';
@@ -35,7 +35,7 @@ interface FoodImageProps {
 export function FoodImage({ name, category, uri, size, radius = 12, style, fit = 'cover', creditBottom }: FoodImageProps) {
   const { isDark } = useTheme();
   const ownPhoto = isLocalPhoto(uri);
-  const resolved = useFoodImage(name, resolvePhotoUri(uri), size && size <= 80 ? 200 : 480);
+  const resolved = useFoodImage(name, resolvePhotoUri(uri));
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const tone = categoryTone(category, isDark);
   const frame = size ? { width: size, height: size } : null;
@@ -52,7 +52,7 @@ export function FoodImage({ name, category, uri, size, radius = 12, style, fit =
       <Ionicons name={CATEGORIES[category].icon} size={(size ?? 96) * 0.44} color={tone.fg} />
       {showImage ? (
         <Image
-          source={{ uri: resolved, headers: IMAGE_HEADERS }}
+          source={imageSourceFor(resolved)}
           style={StyleSheet.absoluteFill}
           contentFit={contentFit}
           cachePolicy="disk"

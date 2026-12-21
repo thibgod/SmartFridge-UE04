@@ -104,6 +104,21 @@ const MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX IF NOT EXISTS idx_meal_plan_day ON meal_plan (day);
   `,
+  // v10 — avis sur les recettes (note, mémo) et recettes créées par l’utilisateur (« Mes recettes »)
+  `
+  CREATE TABLE IF NOT EXISTS recipe_notes (
+    recipe_id TEXT PRIMARY KEY NOT NULL,
+    rating INTEGER,
+    memo TEXT,
+    updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS custom_recipes (
+    id TEXT PRIMARY KEY NOT NULL,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {

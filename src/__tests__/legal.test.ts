@@ -32,6 +32,7 @@ describe('crédits photo', () => {
     expect(photoSource('https://images.openfoodfacts.org/images/products/301/762/042/2003/front_fr.jpg')).toEqual({
       kind: 'openfoodfacts',
     });
+    expect(photoSource('photo:courgette')).toEqual({ kind: 'library', key: 'courgette' });
     expect(photoSource('file:///var/mobile/photo.jpg')).toEqual({ kind: 'none' });
     expect(photoSource(undefined)).toEqual({ kind: 'none' });
   });

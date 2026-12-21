@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/Button';
 import { GlassButton, GlassHeader } from '@/components/glass';
 import { SettingsAction, SettingsDivider } from '@/components/ui/SettingsSection';
 import { CATEGORIES, LOCATIONS } from '@/constants/catalog';
-import { RECIPES } from '@/data/recipes';
 import { useToast } from '@/features/feedback/ToastProvider';
 import { MAIN_PLACE, placeOf } from '@/features/places/places';
 import { usePlaces } from '@/features/places/PlacesProvider';
@@ -31,6 +30,7 @@ import { useProductActions } from '@/features/products/useProductActions';
 import { productRelevance } from '@/features/recipes/recipeMatching';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { useShopping } from '@/features/shopping/ShoppingProvider';
+import { useRecipeLog } from '@/features/recipes/RecipeLogProvider';
 import { displayQuantity, normalizeText } from '@/utils/text';
 import { formatRemaining, REMAINING_OPTIONS } from '@/utils/remaining';
 import { useModalTopInset } from '@/hooks/useModalTopInset';
@@ -88,6 +88,7 @@ function ProductDetail({ product }: { product: Product }) {
   });
   const threshold = useSettings().settings.urgentThresholdDays;
   const { products, updateProduct } = useProducts();
+  const { allRecipes } = useRecipeLog();
   const { close, confirmDelete } = useProductActions();
   const { showToast } = useToast();
   const { items: shoppingItems, addItems } = useShopping();
@@ -110,11 +111,11 @@ function ProductDetail({ product }: { product: Product }) {
 
   const recipes = useMemo(
     () =>
-      RECIPES.map((recipe) => ({ recipe, relevance: productRelevance(recipe, product) }))
+      allRecipes.map((recipe) => ({ recipe, relevance: productRelevance(recipe, product) }))
         .filter((r) => r.relevance !== 'none')
         .sort((a, b) => (a.relevance === b.relevance ? 0 : a.relevance === 'ingredient' ? -1 : 1))
         .slice(0, 4),
-    [product],
+    [allRecipes, product],
   );
 
   const past = useMemo(() => pastPurchases(products, product), [products, product]);

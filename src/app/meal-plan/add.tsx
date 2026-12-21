@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SearchBar } from '@/components/SearchBar';
 import { RecipeImage } from '@/components/recipes/RecipeImage';
-import { RECIPES } from '@/data/recipes';
 import { useToast } from '@/features/feedback/ToastProvider';
 import { usePlaceProducts } from '@/features/places/usePlaceProducts';
 import { isRecipeLocked } from '@/features/premium/limits';
@@ -33,7 +32,7 @@ import { pluralize } from '@/utils/text';
 export default function AddMealScreen() {
   const params = useLocalSearchParams<{ day?: string; recipeId?: string; servings?: string }>();
   const today = useToday();
-  const recipe = RECIPES.find((r) => r.id === params.recipeId);
+  const recipe = useRecipeLog().findRecipe(params.recipeId ?? '');
   if (recipe) return <PickDay recipe={recipe} servings={Number(params.servings)} today={today} />;
   const day = params.day && isValidLocalDate(params.day) && params.day >= today ? params.day : today;
   return <PickRecipe day={day} today={today} />;
@@ -63,12 +62,13 @@ function PickRecipe({ day, today }: { day: string; today: string }) {
   const { settings } = useSettings();
   const { isPremium, showPaywall } = usePremium();
   const add = useAddMeal();
+  const { allRecipes } = useRecipeLog();
   const [query, setQuery] = useState('');
 
   // Mêmes priorités que l’onglet Recettes : d’abord ce qui sauve les produits qui périment.
   const ranked = useMemo(
-    () => rankRecipes(RECIPES, products, parseLocalDate(today), settings.urgentThresholdDays),
-    [products, today, settings.urgentThresholdDays],
+    () => rankRecipes(allRecipes, products, parseLocalDate(today), settings.urgentThresholdDays),
+    [allRecipes, products, today, settings.urgentThresholdDays],
   );
   const visible = ranked.filter((match) => recipeMatchesQuery(match.recipe, query));
 
